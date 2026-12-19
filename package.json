@@ -1,0 +1,36 @@
+{
+  "name": "octify-client-portal",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "tailwind-merge": "^3.7.3",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.3"
+  }
+}

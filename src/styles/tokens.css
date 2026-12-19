@@ -1,0 +1,127 @@
+/*
+  Octify design tokens: the single source of truth for every colour.
+  Taken from the approved reference screens (light and dark).
+  Change values here only. Components use the Tailwind names from index.css
+  (bg-surface, text-muted, border-line, bg-brand ...), never raw hex codes.
+*/
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --brand: #332fff;
+  --brand-hover: #2622e6;
+  --brand-soft: #ecebff;
+  --brand-fg: #332fff; /* brand colour for text, links and icons */
+  --on-brand: #ffffff;
+  --accent: #2563eb;
+
+  /* Headline gradient: indigo -> blue -> teal */
+  --gradient-from: #3232fc;
+  --gradient-via: #2652d6;
+  --gradient-to: #108b92;
+
+  /* Surfaces and text */
+  --background: #f6f7fb;
+  --surface: #ffffff;
+  --surface-muted: #f1f2f8;
+  --ink: #1a1c2d;
+  --ink-soft: #484a58;
+  --muted: #6b6d7a; /* 4.5:1+ on white and on surface-muted */
+  --line: #e4e5ec;
+  --line-strong: #d3d5df;
+  --overlay: rgb(10 11 25 / 0.5);
+  --sidebar: #ffffff;
+
+  /* Background decoration */
+  --grid-line: rgb(26 28 45 / 0.045);
+  --glow-1: rgb(51 47 255 / 0.08);
+  --glow-2: rgb(16 139 146 / 0.07);
+
+  /* Status */
+  --success: #16a34a;
+  --success-soft: #e8f7ee;
+  --warning: #ea580c;
+  --warning-soft: #fff1e7;
+  --danger: #dc2626;
+  --danger-soft: #fdecec;
+  --info: #2563eb;
+  --info-soft: #e9f0fe;
+
+  /* Sandbox environment banner */
+  --sandbox: #9a3412;
+  --sandbox-soft: #ffedd5;
+
+  /* Charts: same meaning in both themes (approved, rejected, review, other) */
+  --chart-1: #332fff;
+  --chart-2: #0f9f8f;
+  --chart-3: #e8590c;
+  --chart-4: #c2255c;
+  --chart-track: #eceef5;
+
+  --shadow: 0 1px 2px rgb(16 18 40 / 0.04), 0 8px 24px -12px rgb(16 18 40 / 0.12);
+  --shadow-lg: 0 24px 64px -24px rgb(51 47 255 / 0.25);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  /*
+    Dark theme, reworked: surfaces step up in clear layers
+    (page < sidebar < card < raised), borders are visible,
+    and secondary text meets 4.5:1 on every surface.
+  */
+
+  /* Brand */
+  --brand: #4743ff;
+  --brand-hover: #5d5aff;
+  --brand-soft: #1f1e5e;
+  --brand-fg: #a9a7ff; /* lighter so text stays readable on dark */
+  --on-brand: #ffffff;
+  --accent: #2dd4e0;
+
+  /* Headline gradient: violet -> blue -> teal */
+  --gradient-from: #8f91ff;
+  --gradient-via: #6fa8f0;
+  --gradient-to: #3fd6cc;
+
+  /* Surfaces and text */
+  --background: #080916;
+  --sidebar: #0b0d1e;
+  --surface: #10132a;
+  --surface-muted: #181c38;
+  --ink: #f4f5fb;
+  --ink-soft: #c5c8d8;
+  --muted: #9b9fb6;
+  --line: #242844;
+  --line-strong: #353a60;
+  --overlay: rgb(2 3 10 / 0.72);
+
+  /* Background decoration */
+  --grid-line: rgb(255 255 255 / 0.035);
+  --glow-1: rgb(71 67 255 / 0.22);
+  --glow-2: rgb(45 212 224 / 0.1);
+
+  /* Status */
+  --success: #4ade80;
+  --success-soft: #10291f;
+  --warning: #fdba74;
+  --warning-soft: #2f1d0e;
+  --danger: #fb8a8a;
+  --danger-soft: #331418;
+  --info: #5ee0ea;
+  --info-soft: #0b2a33;
+
+  /* Sandbox environment banner */
+  --sandbox: #fdba74;
+  --sandbox-soft: #2a1a0c;
+
+  /* Charts */
+  --chart-1: #7d7aff;
+  --chart-2: #34d3bf;
+  --chart-3: #fb9a4b;
+  --chart-4: #f472a8;
+  --chart-track: #1d2140;
+
+  /* A faint top highlight gives cards an edge on dark backgrounds */
+  --shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  --shadow-lg: 0 24px 64px -24px rgb(71 67 255 / 0.45);
+}
