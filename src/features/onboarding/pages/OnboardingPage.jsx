@@ -1,21 +1,20 @@
-import { ModulePlaceholder } from "../../../components/ui/ModulePlaceholder";
+import { Navigate, Route, Routes } from "react-router-dom";
+import AgreementsPage from "./AgreementsPage";
+import BusinessVerificationPage from "./BusinessVerificationPage";
+import CompanyInfoPage from "./CompanyInfoPage";
+import OnboardingOverviewPage from "./OnboardingOverviewPage";
+import ReviewSubmitPage from "./ReviewSubmitPage";
 
-// TODO: replace the placeholder with the real Onboarding screens (screen guide section 3).
+// Company onboarding (screen guide section 3, PR-021 to PR-028).
 export default function OnboardingPage() {
   return (
-    <ModulePlaceholder
-      title="Onboarding"
-      description="Complete business verification to unlock Production."
-      guideSection="3"
-      prd="PR-021 to PR-028"
-      screens={[
-        "Onboarding tracker",
-        "Company information",
-        "Business documents",
-        "Agreements and plan",
-        "Request production access",
-        "Status screens",
-      ]}
-    />
+    <Routes>
+      <Route index element={<OnboardingOverviewPage />} />
+      <Route path="company" element={<CompanyInfoPage />} />
+      <Route path="business" element={<BusinessVerificationPage />} />
+      <Route path="agreements" element={<AgreementsPage />} />
+      <Route path="review" element={<ReviewSubmitPage />} />
+      <Route path="*" element={<Navigate to="/onboarding" replace />} />
+    </Routes>
   );
 }

@@ -1,8 +1,33 @@
-import { DEMO_WALLET, DEMO_WORKSPACES } from "../../../lib/demoData";
+import {
+  DEMO_NOTIFICATIONS,
+  DEMO_VERIFICATIONS,
+  DEMO_WALLET,
+  DEMO_WEBHOOK_URL,
+  DEMO_WORKFLOWS,
+  DEMO_WORKSPACES,
+} from "../../../lib/demoData";
 import { formatMoney } from "../../../lib/formatters";
+import { DEMO_RECORDS } from "../../verifications/data/verificationsDemo";
 
 export const ALL = "all";
- 
+
+export const COMPARE_OPTIONS = [
+  { value: "previous", label: "Previous period" },
+  { value: "lastYear", label: "Same period last year" },
+  { value: "none", label: "No comparison" },
+];
+
+const RANGE_DAYS = { today: 1, "7d": 7, "30d": 30, "90d": 91 };
+
+function rangeText(daysBack, length) {
+  const format = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const end = new Date();
+  end.setDate(end.getDate() - daysBack);
+  const start = new Date(end);
+  start.setDate(start.getDate() - (length - 1));
+  return length === 1 ? format.format(end) : `${format.format(start)} – ${format.format(end)}`;
+}
+
 export const RANGE_OPTIONS = [
   { value: "today", label: "Today" },
   { value: "7d", label: "Last 7 days" },
@@ -11,14 +36,15 @@ export const RANGE_OPTIONS = [
 ];
 
 export const WORKFLOW_OPTIONS = [
-  { value: ALL, label: "All workflows" },
-  { value: "wf_retail", label: "Retail onboarding" },
-  { value: "wf_loans", label: "Loan applicant KYC" },
-  { value: "wf_video", label: "Video KYC fallback" },
+  { value: ALL, label: "All workflows", triggerLabel: "All" },
+  ...DEMO_WORKFLOWS.filter((workflow) => workflow.status === "Published").map((workflow) => ({
+    value: workflow.id,
+    label: workflow.name,
+  })),
 ];
 
 export const COUNTRY_OPTIONS = [
-  { value: ALL, label: "All countries" },
+  { value: ALL, label: "All countries", triggerLabel: "All" },
   { value: "IN", label: "India" },
   { value: "NG", label: "Nigeria" },
   { value: "GH", label: "Ghana" },
@@ -28,7 +54,7 @@ export const COUNTRY_OPTIONS = [
 ];
 
 export const SERVICE_OPTIONS = [
-  { value: ALL, label: "All services" },
+  { value: ALL, label: "All services", triggerLabel: "All" },
   { value: "document", label: "Identity document" },
   { value: "liveness", label: "Liveness" },
   { value: "face", label: "Face matching" },
@@ -41,7 +67,7 @@ export const SERVICE_OPTIONS = [
 ];
 
 export const STATUS_OPTIONS = [
-  { value: ALL, label: "All statuses" },
+  { value: ALL, label: "All statuses", triggerLabel: "All" },
   { value: "pending", label: "Pending" },
   { value: "inProgress", label: "In Progress" },
   { value: "approved", label: "Approved" },
@@ -51,7 +77,7 @@ export const STATUS_OPTIONS = [
 
 export function getWorkspaceOptions(canSeeAll) {
   const options = DEMO_WORKSPACES.map((workspace) => ({ value: workspace.id, label: workspace.name }));
-  return canSeeAll ? [{ value: ALL, label: "All workspaces" }, ...options] : options;
+  return canSeeAll ? [{ value: ALL, label: "All workspaces", triggerLabel: "All" }, ...options] : options;
 }
 
 export const DEFAULT_FILTERS = {
@@ -74,7 +100,7 @@ function dayLabel(end, daysBack) {
   date.setDate(date.getDate() - daysBack);
   return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(date);
 }
- 
+
 function seeded(seedText) {
   let seed = [...seedText].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
   return () => {
@@ -82,15 +108,16 @@ function seeded(seedText) {
     return seed / 4294967296;
   };
 }
- 
+
 const SCALE = {
   [ALL]: 1,
-  ws_savings: 0.62,
-  ws_loans: 0.38,
-  ws_cards: 0,
-  wf_retail: 0.55,
-  wf_loans: 0.32,
-  wf_video: 0.13,
+  ws_savings: 0.5,
+  ws_loans: 0.3,
+  ws_cards: 0.2,
+  wf_retail: 0.45,
+  wf_loans: 0.27,
+  wf_video: 0.1,
+  wf_cards: 0.18,
   IN: 0.38,
   NG: 0.24,
   GH: 0.12,
@@ -98,7 +125,7 @@ const SCALE = {
   US: 0.09,
   JM: 0.07,
 };
- 
+
 const SERVICES = {
   document: { share: 1, price: 45 },
   liveness: { share: 0.92, price: 35 },
@@ -131,7 +158,7 @@ function buildSeries(filters, offset = 0) {
 }
 
 const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
- 
+
 const STATUS_KEYS = ["pending", "inProgress", "abandoned", "approved", "review", "rejected"];
 
 function applyStatus(counts, status) {
@@ -222,7 +249,7 @@ function buildDropoff(totals) {
 }
 
 export function buildDashboard(filters) {
-  const workspaceHasData = (SCALE[filters.workspace] ?? 1) > 0;
+  const workspaceHasData = !filters.emptyPreview && (SCALE[filters.workspace] ?? 1) > 0;
   const series = buildSeries(filters).map((row) => applyStatus(row, filters.status));
   const previousSeries = buildSeries(filters, 1.3).map((row) => applyStatus(row, filters.status));
 
@@ -248,9 +275,23 @@ export function buildDashboard(filters) {
     }))
     .sort((a, b) => b.count - a.count);
 
+  const days = RANGE_DAYS[filters.range];
+  const total = (row) => row.approved + row.review + row.rejected;
+  const lastYearSeries = buildSeries(filters, 2.4).map((row) => applyStatus(row, filters.status));
+  const trend = {
+    labels: series.map((row) => row.label),
+    current: series.map(total),
+    currentRange: rangeText(0, days),
+    previous: previousSeries.map(total),
+    previousRange: rangeText(days, days),
+    lastYear: lastYearSeries.map(total),
+    lastYearRange: rangeText(365, days),
+  };
+
   return {
     workspaceHasData,
     series,
+    trend,
     current,
     previous,
     countries,
@@ -262,78 +303,7 @@ export function buildDashboard(filters) {
   };
 }
 
-export const DEMO_RECENT_SESSIONS = [
-  {
-    id: "ses_8f21c0",
-    ref: "CUST-10482",
-    workspace: "ws_savings",
-    country: "NG",
-    workflow: "wf_retail",
-    status: "review",
-    risk: "Medium",
-    minutesAgo: 3,
-  },
-  {
-    id: "ses_8f1d77",
-    ref: "CUST-10481",
-    workspace: "ws_loans",
-    country: "IN",
-    workflow: "wf_loans",
-    status: "approved",
-    risk: "Low",
-    minutesAgo: 9,
-  },
-  {
-    id: "ses_8f1a02",
-    ref: "CUST-10480",
-    workspace: "ws_savings",
-    country: "GH",
-    workflow: "wf_retail",
-    status: "inProgress",
-    risk: "Unknown",
-    minutesAgo: 14,
-  },
-  {
-    id: "ses_8f16e9",
-    ref: "CUST-10479",
-    workspace: "ws_savings",
-    country: "IN",
-    workflow: "wf_retail",
-    status: "rejected",
-    risk: "High",
-    minutesAgo: 22,
-  },
-  {
-    id: "ses_8f12b4",
-    ref: "CUST-10478",
-    workspace: "ws_loans",
-    country: "US",
-    workflow: "wf_video",
-    status: "pending",
-    risk: "Unknown",
-    minutesAgo: 31,
-  },
-  {
-    id: "ses_8f0f30",
-    ref: "CUST-10477",
-    workspace: "ws_savings",
-    country: "JM",
-    workflow: "wf_retail",
-    status: "review",
-    risk: "Medium",
-    minutesAgo: 47,
-  },
-  {
-    id: "ses_8f0b8c",
-    ref: "CUST-10476",
-    workspace: "ws_loans",
-    country: "TZ",
-    workflow: "wf_loans",
-    status: "approved",
-    risk: "Low",
-    minutesAgo: 58,
-  },
-];
+export const DEMO_RECENT_SESSIONS = DEMO_VERIFICATIONS;
 
 export function filterRecentSessions(sessions, filters) {
   return sessions.filter(
@@ -344,6 +314,9 @@ export function filterRecentSessions(sessions, filters) {
       (filters.status === ALL || session.status === filters.status),
   );
 }
+
+// Same records as the Manual Review queue, so both screens show one number.
+const REVIEW_WAITING = DEMO_RECORDS.filter((record) => record.status === "review").length;
 
 export const DEMO_ALERTS = [
   DEMO_WALLET.available < DEMO_WALLET.lowBalanceAlert && {
@@ -358,8 +331,8 @@ export const DEMO_ALERTS = [
   {
     id: "al_review",
     tone: "warning",
-    title: "4 reviews waiting over 24 hours",
-    text: "Sessions in the manual review queue are close to their deadline.",
+    title: `${REVIEW_WAITING} sessions waiting for manual review`,
+    text: "Flagged sessions need a reviewer's decision before they're final.",
     to: "/review",
     action: "Open queue",
     module: "review",
@@ -368,7 +341,7 @@ export const DEMO_ALERTS = [
     id: "al_webhook",
     tone: "danger",
     title: "Webhook deliveries failing",
-    text: "https://hooks.acmebank.example/octify returned 500 on the last 3 retries.",
+    text: `${DEMO_WEBHOOK_URL} returned 500 on the last 3 retries.`,
     to: "/developers",
     action: "View delivery log",
     module: "developers",
@@ -411,26 +384,55 @@ export const DEMO_ALERTS = [
   },
 ].filter(Boolean);
 
-export const DEMO_NOTIFICATIONS = [
-  { id: "nt_1", category: "Review assignment", title: "ses_8f21c0 was assigned to you", minutesAgo: 3, unread: true },
-  { id: "nt_2", category: "Verification update", title: "CUST-10481 was approved", minutesAgo: 9, unread: true },
-  { id: "nt_3", category: "Integration", title: "Webhook delivery failed for 3 events", minutesAgo: 41, unread: true },
-  { id: "nt_4", category: "Billing", title: "Invoice INV-2026-0112 is ready", minutesAgo: 190, unread: false },
-  {
-    id: "nt_5",
-    category: "Announcement",
-    title: "Ghana Card document checks are now live",
-    minutesAgo: 1440,
-    unread: false,
-  },
-];
+export { DEMO_NOTIFICATIONS };
 
 export const DEMO_CHECKLIST = [
-  { id: "email", label: "Verify your email and phone", done: true, to: "/settings" },
-  { id: "workflow", label: "Create your first workflow", done: true, to: "/workflows" },
-  { id: "test", label: "Run a test verification in Sandbox", done: true, to: "/verifications" },
-  { id: "webhook", label: "Add a webhook endpoint", done: false, to: "/developers" },
-  { id: "team", label: "Invite your team", done: false, to: "/team" },
-  { id: "kyb", label: "Submit business details for Production", done: false, to: "/onboarding" },
+  {
+    id: "email",
+    label: "Verify your email and phone",
+    text: "Secures your account",
+    action: "Open",
+    done: true,
+    to: "/settings",
+  },
+  {
+    id: "workflow",
+    label: "Create your first workflow",
+    text: "Pick the checks customers go through",
+    action: "Create",
+    done: true,
+    to: "/workflows",
+  },
+  {
+    id: "test",
+    label: "Run a test verification",
+    text: "Try your workflow in Sandbox",
+    action: "Start",
+    done: true,
+    to: "/verifications/users",
+  },
+  {
+    id: "webhook",
+    label: "Add a webhook endpoint",
+    text: "Get results in your own system",
+    action: "Add",
+    done: false,
+    to: "/developers",
+  },
+  {
+    id: "team",
+    label: "Invite your team",
+    text: "Reviewers, developers and admins",
+    action: "Invite",
+    done: false,
+    to: "/team",
+  },
+  {
+    id: "kyb",
+    label: "Apply for Production",
+    text: "Business details and documents",
+    action: "Apply",
+    done: false,
+    to: "/onboarding",
+  },
 ];
- 

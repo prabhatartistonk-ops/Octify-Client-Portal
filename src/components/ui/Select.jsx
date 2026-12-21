@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
+import { AnimatePresence } from "motion/react";
+import { dropdown } from "../../lib/motion";
+import { AnimatedPopover } from "../motion/Animated";
 import { cn } from "../../lib/utils";
 import { describedBy, fieldClass } from "./fieldStyles";
 import { Field } from "./Input";
 
 const TRIGGER_SIZES = {
-  md: "h-11 rounded-xl px-3.5",
-  sm: "h-9 rounded-lg px-3 font-medium",
+  md: "h-(--field-h) rounded-(--field-radius) px-3.5",
+  ghost:
+    "h-9 rounded-lg border-transparent bg-transparent px-2.5 font-medium hover:border-transparent hover:bg-surface-muted",
+  sm: "h-9 rounded-full px-3.5 font-medium",
 };
 
 // Keep in step with the menu's max-h-72 (18rem).
@@ -48,6 +53,7 @@ export function SelectBase({
   searchable = false,
   searchPlaceholder = "Search…",
   startIcon,
+  prefix,
   className,
   menuClassName,
   align = "left",
@@ -228,12 +234,7 @@ export function SelectBase({
         disabled={disabled}
         onClick={() => (open ? closeMenu() : openMenu())}
         onKeyDown={handleKeyDown}
-        className={cn(
-          fieldClass,
-          TRIGGER_SIZES[size],
-          "flex items-center gap-2 text-left",
-          open && "border-brand ring-4 ring-brand/15",
-        )}
+        className={cn(fieldClass, TRIGGER_SIZES[size], "flex items-center gap-2 text-left focus:border-line-strong")}
       >
         {startIcon && (
           <span className="shrink-0 text-muted" aria-hidden="true">
@@ -241,99 +242,99 @@ export function SelectBase({
           </span>
         )}
         <span className={cn("min-w-0 flex-1 truncate", !selected && "text-muted")}>
+          {prefix && <span className="mr-1.5 font-normal text-muted">{prefix}</span>}
           {selected ? (selected.triggerLabel ?? selected.label) : placeholder}
         </span>
-        <ChevronDown
-          className={cn("size-4 shrink-0 text-muted transition-transform duration-150", open && "rotate-180")}
-          aria-hidden="true"
-        />
+        <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden="true" />
       </button>
 
-      {open && (
-        <div
-          className={cn(
-            "absolute z-50 min-w-full overflow-hidden rounded-xl border border-line bg-surface shadow-card",
-            dropUp ? "bottom-full mb-2" : "top-full mt-2",
-            align === "right" ? "right-0" : "left-0",
-            menuClassName,
-          )}
-        >
-          {searchable && (
-            <div className="border-b border-line p-2">
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
-                  aria-hidden="true"
-                />
-                <input
-                  ref={searchRef}
-                  type="text"
-                  role="combobox"
-                  aria-label={searchPlaceholder}
-                  aria-autocomplete="list"
-                  aria-expanded="true"
-                  aria-controls={listId}
-                  aria-activedescendant={activeDescendant}
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setActiveIndex(0);
-                  }}
-                  onKeyDown={handleKeyDown}
-                  placeholder={searchPlaceholder}
-                  className="h-9 w-full rounded-lg bg-surface-muted pr-3 pl-9 text-sm text-ink placeholder:text-muted focus:outline-none"
-                />
-              </div>
-            </div>
-          )}
-
-          <ul
-            ref={listRef}
-            id={listId}
-            role="listbox"
-            aria-labelledby={ariaLabelledBy}
-            aria-label={ariaLabelledBy ? undefined : ariaLabel}
-            tabIndex={-1}
-            className="max-h-72 overflow-y-auto p-1"
+      <AnimatePresence>
+        {open && (
+          <AnimatedPopover
+            variants={dropdown(dropUp)}
+            className={cn(
+              "absolute z-50 min-w-full overflow-hidden rounded-xl border border-line bg-surface shadow-card",
+              dropUp ? "bottom-full mb-2" : "top-full mt-2",
+              align === "right" ? "right-0" : "left-0",
+              menuClassName,
+            )}
           >
-            {visibleOptions.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">No matches</li>}
-            {visibleOptions.map((option, index) => {
-              const isSelected = option.value === value;
-              const isActive = index === activeIndex;
-              return (
-                <li
-                  key={option.value}
-                  id={optionId(index)}
-                  data-index={index}
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-disabled={option.disabled || undefined}
-                  onMouseMove={() => !option.disabled && setActiveIndex(index)}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => choose(index)}
-                  className={cn(
-                    "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink",
-                    isActive && "bg-surface-muted",
-                    isSelected && "font-semibold",
-                    option.disabled && "cursor-not-allowed opacity-50",
-                  )}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate">{option.label}</span>
-                    {option.description && (
-                      <span className="block truncate text-xs font-normal text-muted">{option.description}</span>
-                    )}
-                  </span>
-                  <Check
-                    className={cn("size-4 shrink-0 text-brand-fg", !isSelected && "invisible")}
+            {searchable && (
+              <div className="border-b border-line p-2">
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
                     aria-hidden="true"
                   />
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+                  <input
+                    ref={searchRef}
+                    type="text"
+                    role="combobox"
+                    aria-label={searchPlaceholder}
+                    aria-autocomplete="list"
+                    aria-expanded="true"
+                    aria-controls={listId}
+                    aria-activedescendant={activeDescendant}
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      setActiveIndex(0);
+                    }}
+                    onKeyDown={handleKeyDown}
+                    placeholder={searchPlaceholder}
+                    className="h-9 w-full rounded-lg bg-surface-muted pr-3 pl-9 text-sm text-ink placeholder:text-muted focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+
+            <ul
+              ref={listRef}
+              id={listId}
+              role="listbox"
+              aria-labelledby={ariaLabelledBy}
+              aria-label={ariaLabelledBy ? undefined : ariaLabel}
+              tabIndex={-1}
+              className="max-h-72 scrollbar-none overflow-y-auto overscroll-contain p-1"
+            >
+              {visibleOptions.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">No matches</li>}
+              {visibleOptions.map((option, index) => {
+                const isSelected = option.value === value;
+                const isActive = index === activeIndex;
+                return (
+                  <li
+                    key={option.value}
+                    id={optionId(index)}
+                    data-index={index}
+                    role="option"
+                    aria-selected={isSelected}
+                    aria-disabled={option.disabled || undefined}
+                    onMouseMove={() => !option.disabled && setActiveIndex(index)}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => choose(index)}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink",
+                      isActive && "bg-surface-muted",
+                      option.disabled && "cursor-not-allowed opacity-50",
+                    )}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate">{option.label}</span>
+                      {option.description && (
+                        <span className="block truncate text-xs font-normal text-muted">{option.description}</span>
+                      )}
+                    </span>
+                    <Check
+                      className={cn("size-4 shrink-0 text-brand-fg", !isSelected && "invisible")}
+                      aria-hidden="true"
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </AnimatedPopover>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

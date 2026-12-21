@@ -49,7 +49,7 @@ export function CodeVerificationForm({
         event.preventDefault();
         submit(form.code);
       }}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-5 short:gap-3.5"
     >
       <OtpInput
         value={form.code}

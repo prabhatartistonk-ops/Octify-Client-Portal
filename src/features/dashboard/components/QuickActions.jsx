@@ -8,7 +8,7 @@ const ACTIONS = [
   {
     id: "session",
     module: "verifications",
-    to: "/verifications/new",
+    to: "/verifications/users?new=1",
     label: "Create verification session",
     text: "Start one for a customer",
     icon: ScanFace,
@@ -16,7 +16,7 @@ const ACTIONS = [
   {
     id: "link",
     module: "verifications",
-    to: "/verifications/links/new",
+    to: "/verifications/users/links?new=1",
     label: "Generate verification link",
     text: "Single-use or reusable",
     icon: Link2,
@@ -24,8 +24,8 @@ const ACTIONS = [
   {
     id: "review",
     module: "review",
-    to: "/review", 
-    label: "Open review queue",
+    to: "/review",
+    label: "Review flagged records",
     text: "Sessions waiting for you",
     icon: ClipboardCheck,
   },
@@ -49,13 +49,13 @@ const ACTIONS = [
     id: "keys",
     module: "developers",
     to: "/developers",
-    label: "View API keys",
+    label: "Open developer tools",
     text: "Sandbox and production",
     icon: KeyRound,
   },
-  { id: "topup", module: "billing", to: "/billing", label: "Top up wallet", text: "Prepaid balance", icon: Wallet },
+  { id: "topup", module: "billing", to: "/billing", label: "Add wallet funds", text: "Prepaid balance", icon: Wallet },
 ];
- 
+
 export function QuickActions({ reviewWaiting }) {
   const role = useAuthStore((state) => state.user?.role);
   const actions = ACTIONS.filter((action) => canAccess(role, action.module));

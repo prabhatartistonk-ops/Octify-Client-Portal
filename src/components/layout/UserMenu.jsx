@@ -1,7 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown, LogOut, Moon, Sun, UserRound } from "lucide-react";
+import { AnimatePresence } from "motion/react";
 import { ROLES } from "../../lib/permissions";
+import { dropdown } from "../../lib/motion";
+import { AnimatedPopover } from "../motion/Animated";
 import { SelectBase } from "../ui/Select";
 import { useAuthStore } from "../../features/auth/stores/useAuthStore";
 import { useThemeStore } from "../../stores/useThemeStore";
@@ -49,77 +52,80 @@ export function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Account menu, ${user.name}`}
-        className="flex items-center gap-2 rounded-lg p-1 hover:bg-surface-muted xl:px-1.5"
+        className="flex items-center gap-2 rounded-full p-1 hover:bg-surface-muted 2xl:px-1.5"
       >
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-xs font-semibold text-on-brand">
           {initials}
         </span>
-        <span className="hidden max-w-36 text-left leading-tight xl:block">
+        <span className="hidden max-w-36 text-left leading-tight 2xl:block">
           <span className="block truncate text-sm font-medium whitespace-nowrap">{user.name}</span>
           <span className="block truncate text-xs text-muted">{user.role}</span>
         </span>
         <ChevronDown className="hidden size-4 text-muted sm:block" aria-hidden="true" />
       </button>
 
-      {open && (
-        <div
-          role="menu"
-          className="absolute right-0 z-30 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border border-line bg-surface p-2 shadow-card"
-        >
-          <div className="px-2 py-1.5">
-            <p className="font-medium">{user.name}</p>
-            <p className="truncate text-xs text-muted">{user.email}</p>
-          </div>
-          <div className="my-1 border-t border-line" />
-          <div className="px-2 py-1.5">
-            <span id={roleLabelId} className="text-xs text-muted">
-              Preview as role (UI only)
-            </span>
-            <SelectBase
-              aria-labelledby={roleLabelId}
-              size="sm"
-              options={ROLE_OPTIONS}
-              value={user.role}
-              onChange={setRole}
-              className="mt-1"
-            />
-          </div>
-          <div className="my-1 border-t border-line" />
-          <Link
-            role="menuitem"
-            to="/settings/profile"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-muted"
+      <AnimatePresence>
+        {open && (
+          <AnimatedPopover
+            variants={dropdown()}
+            role="menu"
+            className="absolute right-0 z-30 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border border-line bg-surface p-2 shadow-card"
           >
-            <UserRound className="size-4 text-muted" aria-hidden="true" />
-            My profile
-          </Link>
-          {/* On phones the theme button lives here, to keep the top bar short. */}
-          <button
-            role="menuitem"
-            onClick={toggleTheme}
-            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-surface-muted sm:hidden"
-          >
-            {theme === "light" ? (
-              <Moon className="size-4 text-muted" aria-hidden="true" />
-            ) : (
-              <Sun className="size-4 text-muted" aria-hidden="true" />
-            )}
-            {theme === "light" ? "Dark mode" : "Light mode"}
-          </button>
-          <button
-            role="menuitem"
-            onClick={() => {
-              signOut();
-              navigate("/login");
-            }}
-            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-danger hover:bg-danger-soft"
-          >
-            <LogOut className="size-4" aria-hidden="true" />
-            Sign out
-          </button>
-        </div>
-      )}
+            <div className="px-2 py-1.5">
+              <p className="font-medium">{user.name}</p>
+              <p className="truncate text-xs text-muted">{user.email}</p>
+            </div>
+            <div className="my-1 border-t border-line" />
+            <div className="px-2 py-1.5">
+              <span id={roleLabelId} className="text-xs text-muted">
+                Preview as role (UI only)
+              </span>
+              <SelectBase
+                aria-labelledby={roleLabelId}
+                size="sm"
+                options={ROLE_OPTIONS}
+                value={user.role}
+                onChange={setRole}
+                className="mt-1"
+              />
+            </div>
+            <div className="my-1 border-t border-line" />
+            <Link
+              role="menuitem"
+              to="/settings/profile"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-muted"
+            >
+              <UserRound className="size-4 text-muted" aria-hidden="true" />
+              My profile
+            </Link>
+            {/* On phones the theme button lives here, to keep the top bar short. */}
+            <button
+              role="menuitem"
+              onClick={toggleTheme}
+              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-surface-muted sm:hidden"
+            >
+              {theme === "light" ? (
+                <Moon className="size-4 text-muted" aria-hidden="true" />
+              ) : (
+                <Sun className="size-4 text-muted" aria-hidden="true" />
+              )}
+              {theme === "light" ? "Dark mode" : "Light mode"}
+            </button>
+            <button
+              role="menuitem"
+              onClick={() => {
+                signOut();
+                navigate("/login");
+              }}
+              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-danger hover:bg-danger-soft"
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              Sign out
+            </button>
+          </AnimatedPopover>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

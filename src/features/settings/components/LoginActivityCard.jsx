@@ -11,7 +11,6 @@ const RESULT_BADGES = {
   blocked: { tone: "danger", label: "Blocked" },
 };
 
-// Recent sign-in activity. Unusual sign-ins are highlighted (PR-018).
 export function LoginActivityCard() {
   return (
     <Card>

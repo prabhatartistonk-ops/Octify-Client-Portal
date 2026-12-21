@@ -74,23 +74,23 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout
-      wide
+      width="wide"
       title="Create your account"
-      description="Start in the free sandbox. You can request production access after business verification."
+      description="Start free in Sandbox. Production opens after business verification."
       footer={
         <>
-          Already have an account? <TextLink to="/login">Sign in</TextLink>
+          Already registered? <TextLink to="/login">Sign in</TextLink>
         </>
       }
     >
       {register.error && (
-        <Alert tone="danger" className="mb-6">
+        <Alert tone="danger" className="mb-6 short:mb-4">
           {getAuthErrorMessage(register.error)}
         </Alert>
       )}
 
-      <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 short:gap-3.5">
+        <div className="grid gap-5 sm:grid-cols-2 short:gap-3.5">
           <Input
             label="Full name"
             name="fullName"
@@ -106,7 +106,7 @@ export default function RegisterPage() {
             type="email"
             name="email"
             autoComplete="email"
-            placeholder="name@company.com"
+            placeholder="you@company.com"
             value={values.email}
             onChange={(event) => setField("email", event.target.value)}
             error={errors.email}
@@ -114,7 +114,7 @@ export default function RegisterPage() {
           />
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2 short:gap-3.5">
           <Input
             label="Company name"
             name="companyName"
@@ -147,7 +147,6 @@ export default function RegisterPage() {
           value={values.phone}
           onChange={(event) => setField("phone", event.target.value)}
           error={errors.phone}
-          hint="We'll send a code to verify this number."
           required
         />
 
@@ -156,7 +155,7 @@ export default function RegisterPage() {
             label="Password"
             name="password"
             autoComplete="new-password"
-            placeholder="Create a strong password"
+            placeholder="Create a password"
             value={values.password}
             onChange={(event) => setField("password", event.target.value)}
             error={errors.password}
@@ -171,10 +170,10 @@ export default function RegisterPage() {
           onChange={(event) => setField("acceptTerms", event.target.checked)}
           error={errors.acceptTerms}
           label={
-            <>
-              I agree to Octify's <span className="font-semibold text-ink">Terms of Service</span> and{" "}
-              <span className="font-semibold text-ink">Privacy Policy</span>.
-            </>
+            <span className="text-[0.8125rem]">
+              I agree to Octify's <span className="text-ink underline underline-offset-2">Terms of Service</span> and{" "}
+              <span className="text-ink underline underline-offset-2">Privacy Policy</span>.
+            </span>
           }
         />
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ShieldCheck, ShieldOff } from "lucide-react";
+import { AnimatePresence } from "motion/react";
 import { Badge } from "../../../components/ui/Badge";
 import { Button } from "../../../components/ui/Button";
 import { Card, CardBody, CardHeader } from "../../../components/ui/Card";
@@ -67,15 +68,17 @@ export function TwoFactorCard() {
           )}
         </div>
       </CardBody>
-      {setupOpen && (
-        <TwoFactorSetupModal
-          onClose={() => setSetupOpen(false)}
-          onEnabled={(method) => {
-            setState((current) => ({ ...current, enabled: true, method }));
-            setSetupOpen(false);
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {setupOpen && (
+          <TwoFactorSetupModal
+            onClose={() => setSetupOpen(false)}
+            onEnabled={(method) => {
+              setState((current) => ({ ...current, enabled: true, method }));
+              setSetupOpen(false);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </Card>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { KeyRound, Mail } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { Alert } from "../../../components/ui/Alert";
 import { Button } from "../../../components/ui/Button";
 import { Input } from "../../../components/ui/Input";
@@ -55,8 +55,9 @@ export default function LoginPage() {
 
   return (
     <AuthLayout
+      width="narrow"
       title="Welcome back"
-      description="Sign in to manage your verifications, workflows and team."
+      description="Sign in to your Octify workspace."
       footer={
         <>
           New to Octify? <TextLink to="/register">Create an account</TextLink>
@@ -64,19 +65,19 @@ export default function LoginPage() {
       }
     >
       {timedOut && (
-        <Alert tone="info" className="mb-6">
+        <Alert tone="info" className="mb-6 short:mb-4">
           You were signed out after a period of inactivity. Sign in again to continue.
         </Alert>
       )}
 
       {lockedOut ? (
-        <Alert tone="danger" title="Sign-in paused" className="mb-6">
+        <Alert tone="danger" title="Sign-in paused" className="mb-6 short:mb-4">
           {getMessageForCode(AUTH_ERRORS.TOO_MANY_ATTEMPTS)} You can also{" "}
           <TextLink to="/forgot-password">reset your password</TextLink>.
         </Alert>
       ) : (
         signIn.error && (
-          <Alert tone="danger" className="mb-6">
+          <Alert tone="danger" className="mb-6 short:mb-4">
             {getAuthErrorMessage(signIn.error)}
             {errorCode === AUTH_ERRORS.ACCOUNT_LOCKED && (
               <>
@@ -88,14 +89,20 @@ export default function LoginPage() {
         )
       )}
 
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <Button variant="outline" size="lg" fullWidth onClick={() => navigate("/sso")}>
+        <Building2 className="size-4" aria-hidden="true" />
+        Continue with SSO
+      </Button>
+
+      <AuthDivider />
+
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 short:gap-3.5">
         <Input
           label="Work email"
           type="email"
           name="email"
           autoComplete="email"
-          placeholder="name@company.com"
-          startAdornment={<Mail className="size-4" />}
+          placeholder="you@company.com"
           value={values.email}
           onChange={(event) => setField("email", event.target.value)}
           error={errors.email}
@@ -107,7 +114,6 @@ export default function LoginPage() {
           name="password"
           autoComplete="current-password"
           placeholder="Enter your password"
-          startAdornment={<KeyRound className="size-4" />}
           labelAction={<TextLink to="/forgot-password">Forgot password?</TextLink>}
           value={values.password}
           onChange={(event) => setField("password", event.target.value)}
@@ -119,12 +125,6 @@ export default function LoginPage() {
           Sign in
         </Button>
       </form>
-
-      <AuthDivider />
-
-      <Button variant="outline" size="lg" fullWidth onClick={() => navigate("/sso")}>
-        Sign in with SSO
-      </Button>
 
       <DemoHints hints={DEMO_HINTS.login} />
     </AuthLayout>

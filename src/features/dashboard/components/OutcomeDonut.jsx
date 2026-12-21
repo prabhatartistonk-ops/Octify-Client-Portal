@@ -9,7 +9,13 @@ export function OutcomeDonut({ totals }) {
     { key: "approved", label: "Approved", value: totals.approved, stroke: "stroke-chart-2", fill: "bg-chart-2" },
     { key: "review", label: "Manual review", value: totals.review, stroke: "stroke-chart-3", fill: "bg-chart-3" },
     { key: "rejected", label: "Rejected", value: totals.rejected, stroke: "stroke-chart-4", fill: "bg-chart-4" },
-    { key: "abandoned", label: "Abandoned", value: totals.abandoned, stroke: "stroke-line-strong", fill: "bg-line-strong" },
+    {
+      key: "abandoned",
+      label: "Abandoned",
+      value: totals.abandoned,
+      stroke: "stroke-line-strong",
+      fill: "bg-line-strong",
+    },
   ];
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   let offset = 0;
@@ -20,7 +26,12 @@ export function OutcomeDonut({ totals }) {
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row xl:flex-col">
       <div className="relative size-40 shrink-0">
-        <svg viewBox="0 0 100 100" className="size-full -rotate-90" role="img" aria-label={`Session outcomes: ${summary}`}>
+        <svg
+          viewBox="0 0 100 100"
+          className="size-full -rotate-90"
+          role="img"
+          aria-label={`Session outcomes: ${summary}`}
+        >
           <circle cx="50" cy="50" r={RADIUS} fill="none" strokeWidth="11" className="stroke-chart-track" />
           {total > 0 &&
             parts.map((part) => {

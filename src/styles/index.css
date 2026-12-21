@@ -4,6 +4,17 @@
 /* dark: utilities follow the data-theme attribute set by useThemeStore */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* Laptop screens with little height: auth screens tighten up so they fit without scrolling. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 56.25rem));
+
+/* Scrolls by wheel, touch and keyboard, without a visible scrollbar (dropdown lists, tab bars). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Map tokens to Tailwind names: bg-surface, text-muted, border-line, bg-brand ... */
 @theme inline {
   --color-brand: var(--brand);
@@ -23,6 +34,7 @@
   --color-line-strong: var(--line-strong);
   --color-overlay: var(--overlay);
   --color-sidebar: var(--sidebar);
+  --color-app: var(--app-bg);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -46,8 +58,21 @@
   --shadow-card: var(--shadow);
   --shadow-glow: var(--shadow-lg);
 
+  /* Hover and colour changes everywhere ease over 200ms instead of snapping. */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
   --animate-spin-slow: spin 40s linear infinite;
   --animate-fade-up: fade-up 0.45s ease-out both;
+
+  /* Entrance fade for inline messages. Everything that opens and closes uses lib/motion.js. */
+  --animate-fade-in: fade-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 
   @keyframes fade-up {
     from {
@@ -88,6 +113,44 @@
 }
 
 @layer components {
+  /*
+    New page: each top-level section rises in a moment after the one before (Linear / Didit feel).
+    "backwards" means nothing is left transformed afterwards, so sticky bars and fixed panels work normally.
+  */
+  .page-enter > :not(:only-child),
+  .page-enter > :only-child > * {
+    animation: page-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .page-enter > :nth-child(2):not(:only-child),
+  .page-enter > :only-child > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .page-enter > :nth-child(3):not(:only-child),
+  .page-enter > :only-child > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .page-enter > :nth-child(4):not(:only-child),
+  .page-enter > :only-child > :nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .page-enter > :nth-child(n + 5):not(:only-child),
+  .page-enter > :only-child > :nth-child(n + 5) {
+    animation-delay: 200ms;
+  }
+  @keyframes page-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  /* Light/dark switch cross-fades the whole screen instead of flashing. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.35s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   .skip-link {
     @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:shadow-card;
   }
@@ -113,5 +176,35 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+}
+
+/* Dotted texture that fades out towards the edges. */
+.bg-dots {
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1.3px);
+  background-size: 6px 6px;
+  mask-image: radial-gradient(70% 80% at 50% 40%, black, transparent);
+}
+
+/* Printing a report: hide the portal frame and print the report on white. */
+@media print {
+  .print-hide,
+  .no-print {
+    display: none !important;
+  }
+  .print-flat {
+    height: auto !important;
+    overflow: visible !important;
+    border: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  .print-report {
+    --surface: #fff;
+    --ink: #18181b;
+    --ink-soft: #3f3f46;
+    --muted: #63636b;
+    --line: #e4e4e7;
+    max-width: none;
   }
 }

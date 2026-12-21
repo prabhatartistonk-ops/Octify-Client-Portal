@@ -57,7 +57,7 @@ export default function TwoFactorPage() {
       footer={<BackLink />}
     >
       {useRecovery ? (
-        <form noValidate onSubmit={submitRecovery} className="flex flex-col gap-5">
+        <form noValidate onSubmit={submitRecovery} className="flex flex-col gap-5 short:gap-3.5">
           {recovery.error && <Alert tone="danger">{getAuthErrorMessage(recovery.error)}</Alert>}
           <Input
             label="Recovery code"
@@ -80,7 +80,7 @@ export default function TwoFactorPage() {
             <div
               role="tablist"
               aria-label="Verification method"
-              className="mb-6 grid grid-cols-2 rounded-full bg-surface-muted p-1"
+              className="mb-6 grid grid-cols-2 rounded-full short:mb-4 bg-surface-muted p-1"
             >
               {twoFactor.methods.map((option) => (
                 <button

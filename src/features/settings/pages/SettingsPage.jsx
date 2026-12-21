@@ -6,6 +6,7 @@ import { ChangePasswordCard } from "../components/ChangePasswordCard";
 import { LoginActivityCard } from "../components/LoginActivityCard";
 import { ProfileForm } from "../components/ProfileForm";
 import { TwoFactorCard } from "../components/TwoFactorCard";
+import { TabIndicator } from "../../../components/motion/TabIndicator";
 
 const TABS = [
   { to: "/settings/profile", label: "Profile" },
@@ -32,19 +33,27 @@ export default function SettingsPage() {
         title="Settings"
         description="Manage your profile, password, two-factor authentication and sessions."
       />
-      <nav aria-label="Settings sections" className="mb-6 flex gap-1 border-b border-line">
+      <nav
+        aria-label="Settings sections"
+        className="mb-6 flex scrollbar-none gap-1 overflow-x-auto border-b border-line"
+      >
         {TABS.map((tab) => (
           <NavLink
             key={tab.to}
             to={tab.to}
             className={({ isActive }) =>
               cn(
-                "-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors",
-                isActive ? "border-brand text-brand-fg" : "border-transparent text-muted hover:text-ink",
+                "relative -mb-px px-4 py-2.5 text-sm font-semibold transition-colors",
+                isActive ? "text-ink" : "text-muted hover:text-ink",
               )
             }
           >
-            {tab.label}
+            {({ isActive }) => (
+              <>
+                {tab.label}
+                {isActive && <TabIndicator group="settings" />}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

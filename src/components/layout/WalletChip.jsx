@@ -17,7 +17,7 @@ export function WalletChip({ className, onNavigate }) {
       onClick={onNavigate}
       aria-label={`Wallet balance ${formatMoney(DEMO_WALLET.available, DEMO_WALLET.currency)}`}
       className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-sm font-medium whitespace-nowrap text-ink hover:bg-surface-muted",
+        "inline-flex h-9 items-center gap-2 rounded-full border border-line px-3.5 text-sm font-medium whitespace-nowrap text-ink hover:bg-surface-muted",
         negative && "border-danger/40 text-danger",
         className,
       )}

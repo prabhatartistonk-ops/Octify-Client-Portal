@@ -3,7 +3,7 @@
   have, so pages only swap the import later (src/services/auth.service.js).
   No network calls are made here.
 */
-import { DEMO_USER } from "../../../lib/demoData";
+import { DEMO_COMPANY, DEMO_USER } from "../../../lib/demoData";
 import { AUTH_ERRORS, AuthError } from "../utils/authErrors";
 import { DEMO, DEMO_INVITATION } from "./authDemo";
 
@@ -62,7 +62,7 @@ export const authMockService = {
     await wait();
     const domain = normalise(email).split("@")[1];
     if (domain !== DEMO.ssoDomain) throw new AuthError(AUTH_ERRORS.SSO_NOT_CONFIGURED);
-    return { provider: "Acme Bank identity provider", user: { ...DEMO_USER } };
+    return { provider: `${DEMO_COMPANY.name} identity provider`, user: { ...DEMO_USER } };
   },
 
   // Same response whether or not the email exists (PR-014).

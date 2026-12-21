@@ -1,26 +1,18 @@
-import { ModulePlaceholder } from "../../../components/ui/ModulePlaceholder";
+import { Route, Routes } from "react-router-dom";
+import BookingDetailPage from "./BookingDetailPage";
+import VideoKycPage from "./VideoKycPage";
+import WorkflowBuilderPage from "./WorkflowBuilderPage";
+import WorkflowListPage from "./WorkflowListPage";
 
-// TODO: replace the placeholder with the real Workflows & Video KYC screens (screen guide section 8, 9).
+// Workflows and Video KYC, screen guide section 7 (PR-046 to PR-060, PR-453 to PR-456).
 export default function WorkflowsPage() {
   return (
-    <ModulePlaceholder
-      title="Workflows & Video KYC"
-      description="Build verification workflows without code and manage Video KYC bookings."
-      guideSection="8, 9"
-      prd="PR-046 to PR-060, PR-453 to PR-456"
-      screens={[
-        "Workflow list",
-        "Workflow builder",
-        "Step settings",
-        "Questionnaire builder",
-        "Rules and thresholds",
-        "Retries and session settings",
-        "Preview",
-        "Sandbox test",
-        "Publish and versions",
-        "Video KYC settings",
-        "Video KYC bookings",
-      ]}
-    />
+    <Routes>
+      <Route index element={<WorkflowListPage />} />
+      <Route path="video-kyc" element={<VideoKycPage />} />
+      <Route path="video-kyc/bookings/:bookingId" element={<BookingDetailPage />} />
+      <Route path=":id" element={<WorkflowBuilderPage />} />
+      <Route path=":id/:section" element={<WorkflowBuilderPage />} />
+    </Routes>
   );
 }

@@ -107,7 +107,7 @@ export function OtpInput({
           aria-label={`Digit ${index + 1} of ${length}`}
           aria-invalid={invalid || undefined}
           className={cn(
-            "aspect-square w-full max-w-14 min-w-0 rounded-xl border border-line-strong bg-surface text-center font-mono text-xl font-semibold text-ink transition-colors focus:border-brand focus:ring-4 focus:ring-brand/15 focus:outline-none disabled:opacity-50",
+            "aspect-square w-full max-w-14 min-w-0 rounded-xl border border-line-strong bg-surface text-center font-mono text-xl font-semibold text-ink transition-colors focus:border-(--field-focus) focus:outline-none disabled:opacity-50",
             digit && "border-ink/30",
             invalid && "border-danger focus:ring-danger/15",
           )}

@@ -1,13 +1,15 @@
 import { Lock } from "lucide-react";
-import { DEMO_COMPANY } from "../../lib/demoData";
+import { useOnboardingStatus } from "../../features/onboarding/stores/useOnboardingStore";
 import { cn } from "../../lib/utils";
 import { useWorkspaceStore } from "../../stores/useWorkspaceStore";
 
 // Sandbox / Production switch. Production stays locked until onboarding is "Production Active" (PR-023, PR-027).
 export function EnvironmentSwitch() {
-  const environment = useWorkspaceStore((state) => state.environment);
+  const status = useOnboardingStatus();
+  const selected = useWorkspaceStore((state) => state.environment);
   const setEnvironment = useWorkspaceStore((state) => state.setEnvironment);
-  const productionReady = DEMO_COMPANY.onboardingStatus === "Production Active";
+  const productionReady = status === "Production Active";
+  const environment = productionReady ? selected : "sandbox";
   const options = [
     { value: "sandbox", label: "Sandbox", disabled: false },
     { value: "production", label: "Production", disabled: !productionReady },
@@ -16,7 +18,7 @@ export function EnvironmentSwitch() {
     <div
       role="radiogroup"
       aria-label="Environment"
-      className="inline-flex rounded-lg border border-line bg-surface-muted p-0.5"
+      className="inline-flex rounded-full border border-line bg-surface-muted p-0.5"
     >
       {options.map((option) => {
         const active = environment === option.value;
@@ -29,8 +31,8 @@ export function EnvironmentSwitch() {
             title={option.disabled ? "Available after your company reaches Production Active" : undefined}
             onClick={() => setEnvironment(option.value)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium text-muted transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-              active && "bg-surface text-ink shadow-card",
+              "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:text-muted",
+              active && "bg-surface font-semibold text-ink ring-1 ring-line",
             )}
           >
             {option.disabled && <Lock className="size-3" aria-hidden="true" />}

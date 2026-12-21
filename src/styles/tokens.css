@@ -8,12 +8,23 @@
   color-scheme: light;
 
   /* Brand */
-  --brand: #332fff;
-  --brand-hover: #2622e6;
-  --brand-soft: #ecebff;
-  --brand-fg: #332fff; /* brand colour for text, links and icons */
+  --brand: #3b6fd8;
+  --brand-hover: #3262c7;
+  --brand-soft: #e8effc;
+  --brand-fg: #2f63cf; /* brand colour for text, links and icons */
   --on-brand: #ffffff;
+  --brand-glow: transparent;
   --accent: #2563eb;
+
+  /* Control sizes. Auth pages use taller fields (see .auth-theme). */
+  --field-h: 2.75rem;
+  --field-radius: 0.75rem;
+  --field-font: 0.875rem;
+  --field-bg: var(--surface);
+  --field-focus: var(--brand);
+  --field-ring: color-mix(in srgb, var(--brand) 15%, transparent);
+  --button-h-lg: 3rem;
+  --button-font-lg: 0.875rem;
 
   /* Headline gradient: indigo -> blue -> teal */
   --gradient-from: #3232fc;
@@ -21,21 +32,23 @@
   --gradient-to: #108b92;
 
   /* Surfaces and text */
-  --background: #f6f7fb;
+  /* Layers: app frame < sidebar and content panel < cards */
+  --app-bg: #ebebed;
+  --background: #fafafa;
   --surface: #ffffff;
-  --surface-muted: #f1f2f8;
-  --ink: #1a1c2d;
-  --ink-soft: #484a58;
-  --muted: #6b6d7a; /* 4.5:1+ on white and on surface-muted */
-  --line: #e4e5ec;
-  --line-strong: #d3d5df;
-  --overlay: rgb(10 11 25 / 0.5);
+  --surface-muted: #f4f4f5;
+  --ink: #18181b;
+  --ink-soft: #3f3f46;
+  --muted: #63636b; /* 4.5:1+ on white and on surface-muted */
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --overlay: rgb(9 9 11 / 0.5);
   --sidebar: #ffffff;
 
   /* Background decoration */
   --grid-line: rgb(26 28 45 / 0.045);
-  --glow-1: rgb(51 47 255 / 0.08);
-  --glow-2: rgb(16 139 146 / 0.07);
+  --glow-1: rgb(59 111 216 / 0.07);
+  --glow-2: rgb(59 111 216 / 0.04);
 
   /* Status */
   --success: #16a34a;
@@ -52,14 +65,14 @@
   --sandbox-soft: #ffedd5;
 
   /* Charts: same meaning in both themes (approved, rejected, review, other) */
-  --chart-1: #332fff;
+  --chart-1: #3b6fd8;
   --chart-2: #0f9f8f;
   --chart-3: #e8590c;
   --chart-4: #c2255c;
   --chart-track: #eceef5;
 
-  --shadow: 0 1px 2px rgb(16 18 40 / 0.04), 0 8px 24px -12px rgb(16 18 40 / 0.12);
-  --shadow-lg: 0 24px 64px -24px rgb(51 47 255 / 0.25);
+  --shadow: 0 1px 2px rgb(9 9 11 / 0.04);
+  --shadow-lg: 0 24px 64px -24px rgb(9 9 11 / 0.25);
 }
 
 [data-theme="dark"] {
@@ -71,10 +84,10 @@
   */
 
   /* Brand */
-  --brand: #4743ff;
-  --brand-hover: #5d5aff;
-  --brand-soft: #1f1e5e;
-  --brand-fg: #a9a7ff; /* lighter so text stays readable on dark */
+  --brand: #4a7cdf;
+  --brand-hover: #5a89e6;
+  --brand-soft: #18233d;
+  --brand-fg: #6d9bf2; /* lighter so text stays readable on dark */
   --on-brand: #ffffff;
   --accent: #2dd4e0;
 
@@ -84,21 +97,22 @@
   --gradient-to: #3fd6cc;
 
   /* Surfaces and text */
-  --background: #080916;
-  --sidebar: #0b0d1e;
-  --surface: #10132a;
-  --surface-muted: #181c38;
-  --ink: #f4f5fb;
-  --ink-soft: #c5c8d8;
-  --muted: #9b9fb6;
-  --line: #242844;
-  --line-strong: #353a60;
-  --overlay: rgb(2 3 10 / 0.72);
+  --app-bg: #09090b;
+  --background: #111113;
+  --sidebar: #131315;
+  --surface: #161618;
+  --surface-muted: #1e1e21;
+  --ink: #f4f4f5;
+  --ink-soft: #c4c4cb;
+  --muted: #8f8f98;
+  --line: #26262a;
+  --line-strong: #323237;
+  --overlay: rgb(0 0 0 / 0.7);
 
   /* Background decoration */
   --grid-line: rgb(255 255 255 / 0.035);
-  --glow-1: rgb(71 67 255 / 0.22);
-  --glow-2: rgb(45 212 224 / 0.1);
+  --glow-1: rgb(74 124 223 / 0.14);
+  --glow-2: rgb(74 124 223 / 0.06);
 
   /* Status */
   --success: #4ade80;
@@ -107,21 +121,70 @@
   --warning-soft: #2f1d0e;
   --danger: #fb8a8a;
   --danger-soft: #331418;
-  --info: #5ee0ea;
-  --info-soft: #0b2a33;
+  --info: #6d9bf2;
+  --info-soft: #16213a;
 
   /* Sandbox environment banner */
   --sandbox: #fdba74;
   --sandbox-soft: #2a1a0c;
 
   /* Charts */
-  --chart-1: #7d7aff;
+  --chart-1: #5b8def;
   --chart-2: #34d3bf;
   --chart-3: #fb9a4b;
   --chart-4: #f472a8;
-  --chart-track: #1d2140;
+  --chart-track: #222226;
 
   /* A faint top highlight gives cards an edge on dark backgrounds */
-  --shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.7);
-  --shadow-lg: 0 24px 64px -24px rgb(71 67 255 / 0.45);
+  --shadow: none;
+  --shadow-lg: 0 24px 64px -24px rgb(0 0 0 / 0.6);
+}
+
+/*
+  Sign-in and sign-up screens. Always dark, whatever the portal theme:
+  AuthLayout also sets data-theme="dark" so dark: utilities apply inside it.
+  Shared components pick these up through the variables, so no auth-only copies are needed.
+*/
+.auth-theme {
+  color-scheme: dark;
+
+  --auth-page: #08080a;
+  --auth-panel: #3a68d0;
+  --auth-panel-light: #5a8ae8;
+  --auth-panel-dot: rgb(10 25 80 / 0.35);
+  --auth-tag: #0c0c0e;
+
+  --brand: #4a7cdf;
+  --brand-hover: #5a89e6;
+  --brand-soft: #18233d;
+  --brand-fg: #5b8def;
+  --brand-glow: transparent;
+  --on-brand: #ffffff;
+
+  --background: #111113;
+  --surface: #141416;
+  --surface-muted: #1c1c1f;
+  --ink: #f4f4f5;
+  --ink-soft: #c9c9cf;
+  --muted: #8b8b94;
+  --line: #262629;
+  --line-strong: #2f2f34;
+  --shadow: none;
+
+  --field-bg: #141416;
+  --field-focus: #d4d4d8;
+  --field-ring: rgb(255 255 255 / 0.06);
+
+  --field-h: 3.25rem;
+  --field-radius: 0.75rem;
+  --field-font: 0.9375rem;
+  --button-h-lg: 3.25rem;
+  --button-font-lg: 0.9375rem;
+}
+
+@media (min-width: 64rem) and (max-height: 56.25rem) {
+  .auth-theme {
+    --field-h: 2.875rem;
+    --button-h-lg: 2.875rem;
+  }
 }

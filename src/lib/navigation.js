@@ -18,9 +18,20 @@ import {
 
 // Client Portal menu, in the order of PRD 61.2. `key` links to lib/permissions.js.
 // `group` only adds section headings in the sidebar; the order stays as in the PRD.
+// `children` open under their parent: Verifications splits into people (KYC) and businesses (KYB).
 export const NAV_ITEMS = [
   { key: "dashboard", to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, group: "Overview" },
-  { key: "verifications", to: "/verifications", label: "Verifications", icon: FileCheck2, group: "Verify" },
+  {
+    key: "verifications",
+    to: "/verifications",
+    label: "Verifications",
+    icon: FileCheck2,
+    group: "Verify",
+    children: [
+      { to: "/verifications/users", label: "User verifications" },
+      { to: "/verifications/business", label: "Business verifications" },
+    ],
+  },
   { key: "review", to: "/review", label: "Manual Review & KYB", icon: ClipboardCheck, group: "Verify" },
   { key: "workflows", to: "/workflows", label: "Workflows & Video KYC", icon: Workflow, group: "Verify" },
   { key: "developers", to: "/developers", label: "Developer Tools", icon: CodeXml, group: "Build" },

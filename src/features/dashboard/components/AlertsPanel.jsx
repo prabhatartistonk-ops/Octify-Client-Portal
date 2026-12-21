@@ -19,11 +19,11 @@ export function AlertsPanel({ alerts }) {
       <CardHeader
         title={<span id="alerts-title">Needs attention</span>}
         action={
-          visible.length > 0 && (  
+          visible.length > 0 && (
             <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
               {visible.length}
-            </span> 
-          ) 
+            </span>
+          )
         }
       />
       {visible.length === 0 ? (

@@ -43,7 +43,7 @@ export function ChangePasswordCard() {
   }
 
   const unexpectedError = change.error && getAuthErrorCode(change.error) !== AUTH_ERRORS.INVALID_CREDENTIALS;
-
+ 
   return (
     <form noValidate onSubmit={handleSubmit}>
       <Card>

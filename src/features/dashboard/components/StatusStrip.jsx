@@ -30,7 +30,7 @@ export function StatusStrip({ totals, linkable }) {
           <li key={item.key}>
             {linkable ? (
               <Link
-                to={`/verifications?status=${item.key}`}
+                to={`/verifications/users?status=${item.key}`}
                 className={cn(box, "transition-colors hover:border-brand/40")}
               >
                 {content}

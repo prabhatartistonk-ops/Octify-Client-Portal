@@ -1,5 +1,5 @@
 import { formatNumber } from "../../../lib/formatters";
- 
+
 export function DropoffFunnel({ steps }) {
   const first = steps[0]?.count ?? 0;
   const biggest = steps.slice(1).reduce(

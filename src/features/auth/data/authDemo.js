@@ -3,6 +3,7 @@
   (authMockService.js) uses these to show every state of each screen.
   Remove this file when the real auth service is connected.
 */
+import { DEMO_COMPANY, DEMO_DOMAIN, DEMO_TEAM, DEMO_WORKSPACES } from "../../../lib/demoData";
 import { AUTH_CONFIG } from "./authConfig";
 
 export const DEMO = {
@@ -11,17 +12,17 @@ export const DEMO = {
   wrongPassword: "WrongPassword1!",
   disabledEmail: "disabled@demo.octify",
   lockedEmail: "locked@demo.octify",
-  ssoDomain: "acmebank.example",
+  ssoDomain: DEMO_DOMAIN,
   resetTokens: { valid: "demo", expired: "expired", used: "used" },
   inviteTokens: { valid: "demo", expired: "expired" },
 };
 
 export const DEMO_INVITATION = {
-  company: "Acme Bank",
-  invitedBy: "Neha Sharma",
-  email: "new.reviewer@acmebank.example",
+  company: DEMO_COMPANY.name,
+  invitedBy: DEMO_TEAM.find((member) => member.role === "Manager").name,
+  email: `new.reviewer@${DEMO_DOMAIN}`,
   role: "Reviewer",
-  workspaces: ["Savings Accounts", "Loan Applications"],
+  workspaces: DEMO_WORKSPACES.slice(0, 2).map((workspace) => workspace.name),
   expiresAt: "2026-12-26T10:00:00Z",
 };
 

@@ -1,91 +1,50 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ChevronRight, Rocket, X } from "lucide-react";
-import { cn } from "../../../lib/utils";
+import { Building2, Code2, UserPlus, Workflow, X } from "lucide-react";
 
+const ICONS = { webhook: Code2, team: UserPlus, kyb: Building2, workflow: Workflow };
+
+// Next setup steps for a new account (PR-041: helpful guidance for empty accounts).
 export function SetupChecklist({ steps }) {
   const [hidden, setHidden] = useState(false);
-  const done = steps.filter((step) => step.done).length;
-  if (hidden || done === steps.length) return null;
-  const percent = Math.round((done / steps.length) * 100);
-  const next = steps.find((step) => !step.done);
+  const pending = steps.filter((step) => !step.done);
+  if (hidden || pending.length === 0) return null;
+  const done = steps.length - pending.length;
 
   return (
-    <section
-      aria-labelledby="setup-title"
-      className="relative overflow-hidden rounded-2xl border border-brand/25 bg-surface shadow-card"
-    >
-      <div className="pointer-events-none absolute inset-0 bg-glow opacity-70" aria-hidden="true" />
-      <div className="relative flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:gap-8">
-        <div className="flex min-w-0 flex-col gap-3 lg:w-80 lg:shrink-0">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-on-brand">
-              <Rocket className="size-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 id="setup-title" className="text-base font-semibold">
-                Finish setting up Octify
-              </h2>
-              <p className="text-sm text-muted">
-                {done} of {steps.length} steps done
-              </p>
-            </div>
-          </div>
-          <div
-            className="h-2 overflow-hidden rounded-full bg-chart-track"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-            aria-label="Setup progress"
-          >
-            <div className="h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
-          </div>
-          {next && (
-            <Link
-              to={next.to}
-              className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-brand-fg hover:underline"
-            >
-              Next: {next.label}
-              <ChevronRight className="size-4" aria-hidden="true" />
-            </Link>
-          )}
-        </div>
-
-        <ol className="grid flex-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-          {steps.map((step, index) => (
+    <section aria-labelledby="setup-title" className="relative rounded-2xl border border-line bg-surface">
+      <h2 id="setup-title" className="sr-only">
+        Finish setting up: {done} of {steps.length} steps done
+      </h2>
+      <ul className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+        {pending.slice(0, 3).map((step) => {
+          const Icon = ICONS[step.id] ?? Workflow;
+          return (
             <li key={step.id}>
               <Link
                 to={step.to}
-                className={cn(
-                  "flex h-full items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors",
-                  step.done
-                    ? "border-line bg-surface-muted/50 text-muted"
-                    : "border-line-strong bg-surface text-ink hover:border-brand/50",
-                )}
+                className="flex h-full items-center gap-3 px-5 py-4 transition-colors hover:bg-surface-muted/60"
               >
-                <span
-                  className={cn(
-                    "grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold",
-                    step.done ? "bg-success text-white dark:text-background" : "border border-line-strong text-muted",
-                  )}
-                >
-                  {step.done ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : index + 1}
+                <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted">
+                  <Icon className="size-4" aria-hidden="true" />
                 </span>
-                <span className={cn(step.done && "line-through decoration-line-strong")}>{step.label}</span>
-                <span className="sr-only">{step.done ? "(done)" : "(to do)"}</span>
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block truncate font-semibold text-ink">{step.label}</span>
+                  <span className="mt-0.5 block truncate text-sm text-muted">{step.text}</span>
+                </span>
+                <span className="shrink-0 text-sm text-ink-soft">{step.action}</span>
               </Link>
             </li>
-          ))}
-        </ol>
-      </div>
+          );
+        })}
+      </ul>
       <button
         type="button"
         onClick={() => setHidden(true)}
-        aria-label="Hide setup checklist"
-        className="absolute top-3 right-3 rounded-lg p-1.5 text-muted hover:bg-surface-muted hover:text-ink"
+        aria-label="Hide setup steps"
+        className="absolute -top-2.5 -right-2.5 grid size-6 place-items-center rounded-full border border-line bg-surface text-muted hover:text-ink"
       >
-        <X className="size-4" />
+        <X className="size-3.5" />
       </button>
     </section>
   );

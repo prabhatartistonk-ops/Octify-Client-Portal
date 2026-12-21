@@ -13,7 +13,7 @@ const STEPS = [
   },
   {
     module: "verifications",
-    to: "/verifications",
+    to: "/verifications/users",
     icon: FlaskConical,
     title: "Run a test in Sandbox",
     text: "Use test data. Nothing is charged to your wallet.",
@@ -26,7 +26,7 @@ const STEPS = [
     text: "Get API keys and add a webhook for results.",
   },
 ];
- 
+
 export function EmptyDashboard({ role, workspaceName }) {
   const steps = STEPS.filter((step) => canAccess(role, step.module));
   return (
@@ -63,7 +63,7 @@ export function EmptyDashboard({ role, workspaceName }) {
         </ol>
       )}
       {canAccess(role, "verifications") && (
-        <Link to="/verifications" className={buttonClasses({ size: "md" })}>
+        <Link to="/verifications/users" className={buttonClasses({ size: "md" })}>
           Create your first verification
         </Link>
       )}

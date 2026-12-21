@@ -69,7 +69,7 @@ export default function SsoPage() {
       footer={<BackLink />}
     >
       {sso.error && (
-        <Alert tone={notConfigured ? "warning" : "danger"} className="mb-6">
+        <Alert tone={notConfigured ? "warning" : "danger"} className="mb-6 short:mb-4">
           {getAuthErrorMessage(sso.error)}
           {notConfigured && (
             <>
@@ -79,7 +79,7 @@ export default function SsoPage() {
           )}
         </Alert>
       )}
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 short:gap-3.5">
         <Input
           label="Work email"
           type="email"

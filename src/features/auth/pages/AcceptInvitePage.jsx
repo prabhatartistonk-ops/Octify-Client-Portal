@@ -111,7 +111,7 @@ export default function AcceptInvitePage() {
     >
       <InviteSummary invitation={invitation} />
 
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 short:gap-3.5">
         <Input label="Work email" type="email" name="email" value={invitation.email} readOnly disabled />
         <Input
           label="Full name"

@@ -45,4 +45,3 @@ Each module page in `features/<module>/pages/` is a placeholder that lists its p
 1. Replace the placeholder page with the real screens, following the screen guide section shown on the page.
 2. Add demo data in `features/<module>/data/`.
 3. Add sub-routes inside the module page (routes already accept `/<module>/*`).
- 

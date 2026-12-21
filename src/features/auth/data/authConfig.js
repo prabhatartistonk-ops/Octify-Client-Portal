@@ -14,3 +14,13 @@ export const AUTH_CONFIG = {
   idleTimeoutSeconds: 15 * 60,
   idleWarningSeconds: 60,
 };
+
+// Planned portal languages (PRD 62). Translations aren't wired up yet.
+export const AUTH_LANGUAGES = [
+  { value: "en", label: "English" },
+  { value: "hi", label: "हिन्दी" },
+  { value: "sw", label: "Kiswahili" },
+  { value: "es", label: "Español" },
+  { value: "fr", label: "Français" },
+  { value: "ht", label: "Kreyòl ayisyen" },
+];

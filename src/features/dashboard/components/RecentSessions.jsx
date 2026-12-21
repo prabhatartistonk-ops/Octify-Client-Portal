@@ -16,7 +16,7 @@ export function RecentSessions({ sessions }) {
         description="Latest sessions that match your filters."
         action={
           <Link
-            to="/verifications"
+            to="/verifications/users"
             className="inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap text-brand-fg hover:underline"
           >
             View all
@@ -59,7 +59,7 @@ export function RecentSessions({ sessions }) {
                 <tr key={session.id} className="transition-colors hover:bg-surface-muted/50">
                   <td className="px-6 py-3">
                     <Link
-                      to={`/verifications/${session.id}`}
+                      to={`/verifications/users/${session.id}`}
                       className="font-mono text-xs font-medium text-brand-fg hover:underline"
                     >
                       {session.id}
@@ -84,5 +84,5 @@ export function RecentSessions({ sessions }) {
         </div>
       )}
     </section>
-    );
+  );
 }

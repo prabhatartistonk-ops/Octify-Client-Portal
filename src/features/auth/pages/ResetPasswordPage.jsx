@@ -89,7 +89,7 @@ export default function ResetPasswordPage() {
       description="Choose a strong password you don't use anywhere else."
       footer={<BackLink />}
     >
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 short:gap-3.5">
         <div>
           <PasswordInput
             label="New password"

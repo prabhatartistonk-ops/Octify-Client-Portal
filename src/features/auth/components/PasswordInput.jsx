@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "../../../components/ui/Input";
 
-// Password field with a show/hide button. Other props go to <Input>.
 export function PasswordInput(props) {
   const [visible, setVisible] = useState(false);
   return (

@@ -15,7 +15,7 @@ export function Field({ label, labelAction, hint, error, required, children, id 
               {required && (
                 <span className="text-danger" aria-hidden="true">
                   {" "}
-                  *
+                  {/* * */}
                 </span>
               )}
             </label>

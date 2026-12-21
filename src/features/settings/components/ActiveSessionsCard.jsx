@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Laptop, Smartphone } from "lucide-react";
+import { AnimatePresence } from "motion/react";
 import { Badge } from "../../../components/ui/Badge";
 import { Button } from "../../../components/ui/Button";
 import { Card, CardHeader } from "../../../components/ui/Card";
@@ -8,8 +9,7 @@ import { useAsyncAction } from "../../../hooks/useAsyncAction";
 import { formatDateTime, maskValue } from "../../../lib/formatters";
 import { DEMO_SESSIONS } from "../data/settingsDemo";
 import { settingsMockService } from "../data/settingsMockService";
-
-// Active sessions with sign-out per device or all others (PR-017).
+ 
 export function ActiveSessionsCard() {
   const [sessions, setSessions] = useState(DEMO_SESSIONS);
   const [pendingId, setPendingId] = useState(null);
@@ -78,24 +78,26 @@ export function ActiveSessionsCard() {
         })}
       </ul>
 
-      {confirmAll && (
-        <Modal
-          size="sm"
-          title="Sign out other devices?"
-          description={`This ends ${others.length} other session${others.length === 1 ? "" : "s"}. You'll stay signed in here.`}
-          onClose={() => setConfirmAll(false)}
-          footer={
-            <>
-              <Button variant="outline" onClick={() => setConfirmAll(false)}>
-                Cancel
-              </Button>
-              <Button variant="danger" loading={signOutOthers.loading} onClick={handleSignOutOthers}>
-                Sign out
-              </Button>
-            </>
-          }
-        />
-      )}
+      <AnimatePresence>
+        {confirmAll && (
+          <Modal
+            size="sm"
+            title="Sign out other devices?"
+            description={`This ends ${others.length} other session${others.length === 1 ? "" : "s"}. You'll stay signed in here.`}
+            onClose={() => setConfirmAll(false)}
+            footer={
+              <>
+                <Button variant="outline" onClick={() => setConfirmAll(false)}>
+                  Cancel
+                </Button>
+                <Button variant="danger" loading={signOutOthers.loading} onClick={handleSignOutOthers}>
+                  Sign out
+                </Button>
+              </>
+            }
+          />
+        )}
+      </AnimatePresence>
     </Card>
   );
 }

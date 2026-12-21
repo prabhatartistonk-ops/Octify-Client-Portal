@@ -58,7 +58,7 @@ export default function ForgotPasswordPage() {
       description="Enter your work email and we'll send you a link to reset it."
       footer={<BackLink />}
     >
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 short:gap-3.5">
         <Input
           label="Work email"
           type="email"

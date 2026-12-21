@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { AnimatePresence } from "motion/react";
 import { Button } from "../../../components/ui/Button";
 import { Modal } from "../../../components/ui/Modal";
 import { formatDuration } from "../../../lib/formatters";
@@ -25,30 +26,32 @@ export function SessionTimeoutModal() {
     enabled: Boolean(user),
   });
 
-  if (!warning) return null;
-
   return (
-    <Modal
-      size="sm"
-      title="Are you still there?"
-      description="For your security, inactive sessions end automatically."
-      onClose={stayActive}
-      footer={
-        <>
-          <Button variant="outline" onClick={endSession}>
-            Sign out
-          </Button>
-          <Button onClick={stayActive}>Stay signed in</Button>
-        </>
-      }
-    >
-      <p className="text-ink-soft">
-        You'll be signed out in{" "}
-        <span className="font-mono font-semibold text-ink" aria-live="polite">
-          {formatDuration(secondsLeft)}
-        </span>
-        .
-      </p>
-    </Modal>
+    <AnimatePresence>
+      {warning && (
+        <Modal
+          size="sm"
+          title="Are you still there?"
+          description="For your security, inactive sessions end automatically."
+          onClose={stayActive}
+          footer={
+            <>
+              <Button variant="outline" onClick={endSession}>
+                Sign out
+              </Button>
+              <Button onClick={stayActive}>Stay signed in</Button>
+            </>
+          }
+        >
+          <p className="text-ink-soft">
+            You'll be signed out in{" "}
+            <span className="font-mono font-semibold text-ink" aria-live="polite">
+              {formatDuration(secondsLeft)}
+            </span>
+            .
+          </p>
+        </Modal>
+      )}
+    </AnimatePresence>
   );
 }

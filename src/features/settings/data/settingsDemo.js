@@ -1,3 +1,5 @@
+import { getCountry } from "../../../lib/countries";
+import { DEMO_USER } from "../../../lib/demoData";
 /*
   Demo data for the Profile and Security settings (UI phase, no API).
   Replace with API data when the account service is connected.
@@ -39,11 +41,11 @@ export const NOTIFICATION_PREFERENCES = [
 ];
 
 export const DEMO_PROFILE = {
-  fullName: "Prabhat Kumar",
-  email: "prabhat@acmebank.example",
-  phone: "+91 98765 43210",
-  language: "en",
-  timeZone: "Asia/Kolkata",
+  fullName: DEMO_USER.name,
+  email: DEMO_USER.email,
+  phone: `${getCountry(DEMO_USER.phoneCountry)?.dial} ${DEMO_USER.phone}`,
+  language: DEMO_USER.language,
+  timeZone: DEMO_USER.timeZone,
   avatarUrl: "",
   notifications: { verifications: true, reviews: true, billing: false, security: true },
 };

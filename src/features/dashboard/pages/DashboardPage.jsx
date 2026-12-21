@@ -1,5 +1,15 @@
 import { useState } from "react";
-import { Activity, CircleCheckBig, FlaskConical, Gauge, RotateCcw, Timer } from "lucide-react";
+import {
+  CalendarDays,
+  CircleDot,
+  FlaskConical,
+  Globe,
+  History,
+  Layers,
+  RotateCcw,
+  ScanFace,
+  Workflow,
+} from "lucide-react";
 import { CardHeader } from "../../../components/ui/Card";
 import { SelectBase } from "../../../components/ui/Select";
 import { Skeleton } from "../../../components/ui/Skeleton";
@@ -23,10 +33,11 @@ import { RiskOverview } from "../components/RiskOverview";
 import { SetupChecklist } from "../components/SetupChecklist";
 import { StatusDonut } from "../components/StatusDonut";
 import { StatusStrip } from "../components/StatusStrip";
-import { VolumeChart } from "../components/VolumeChart";
+import { TrendChart } from "../components/TrendChart";
 import { WalletSpending } from "../components/WalletSpending";
 import {
   ALL,
+  COMPARE_OPTIONS,
   COUNTRY_OPTIONS,
   DEFAULT_FILTERS,
   DEMO_ALERTS,
@@ -43,13 +54,6 @@ import {
 import { dashboardMockService } from "../data/dashboardMockService";
 
 const loadOverview = (key) => dashboardMockService.getOverview(key);
-
-function greeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
-}
 
 function change(now, before) {
   if (now == null || !before) return undefined;
@@ -75,9 +79,9 @@ function KpiSkeletons() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" role="status" aria-label="Loading dashboard">
       {[0, 1, 2, 3].map((index) => (
-        <div key={index} className="rounded-2xl border border-line bg-surface p-5">
-          <Skeleton className="h-8 w-1/2" />
-          <Skeleton className="mt-5 h-8 w-2/3" />
+        <div key={index} className="rounded-xl border border-line bg-surface px-5 py-4">
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="mt-3 h-7 w-1/3" />
         </div>
       ))}
     </div>
@@ -87,13 +91,14 @@ function KpiSkeletons() {
 export default function DashboardPage() {
   const user = useAuthStore((state) => state.user);
   const role = user?.role;
-  const environment = useWorkspaceStore((state) => state.environment);
   const topbarWorkspace = useWorkspaceStore((state) => state.workspaceId);
 
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  
+
   const [workspaceChoice, setWorkspaceChoice] = useState(null);
   const [retry, setRetry] = useState(0);
+  const [emptyPreview, setEmptyPreview] = useState(false);
+  const [compare, setCompare] = useState("previous");
 
   const canSeeSessions = canAccess(role, "verifications") || canAccess(role, "review");
   const canSeeWorkflows = canSeeSessions || canAccess(role, "workflows");
@@ -121,55 +126,39 @@ export default function DashboardPage() {
     setWorkspaceChoice(null);
   };
 
-  const { data, error, loading } = useResource(loadOverview, JSON.stringify({ ...active, retry }));
+  const { data, error, loading } = useResource(loadOverview, JSON.stringify({ ...active, emptyPreview, retry }));
   const ready = !loading && !!data;
   const rangeLabel = RANGE_OPTIONS.find((option) => option.value === active.range)?.label.toLowerCase();
   const workspaceName =
     workspace === ALL ? "all workspaces" : DEMO_WORKSPACES.find((item) => item.id === workspace)?.name;
-  const firstName = user?.name?.split(" ")[0];
   const recentSessions = filterRecentSessions(DEMO_RECENT_SESSIONS, active);
-  const trend = (field) =>
-    data?.series.map((row) => (field === "total" ? row.approved + row.review + row.rejected : row[field]));
   const loadingBlock = (height) => <Skeleton className={cn("w-full", height)} />;
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header */}
-      <div className="flex flex-col gap-1">
-        <p className="flex items-center gap-2 text-sm font-medium text-muted">
-          {environment === "sandbox" ? (
-            <>
-              <FlaskConical className="size-4 text-sandbox" aria-hidden="true" />
-              Sandbox data
-            </>
-          ) : (
-            <>
-              <span className="size-2 rounded-full bg-success" aria-hidden="true" />
-              Production data
-            </>
-          )}
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {greeting()}
-          {firstName ? `, ${firstName}` : ""}
-        </h1>
-        <p className="text-muted">
-          Verification activity in <span className="font-medium text-ink-soft">{workspaceName}</span>, {rangeLabel}.
-        </p>
-      </div>
+      <h1 className="sr-only">Dashboard</h1>
+
       {/* Filters (PR-042) */}
-      <div
-        role="group"
-        aria-label="Dashboard filters"
-        className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 shadow-card lg:flex-row lg:items-center"
-      >
-        <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+      <div role="group" aria-label="Dashboard filters" className="flex flex-wrap items-center gap-2">
+        <div className="contents">
           <SelectBase
             aria-label="Date range"
             size="sm"
             options={RANGE_OPTIONS}
             value={active.range}
             onChange={setFilter("range")}
+            startIcon={<CalendarDays className="size-4" />}
+            className="w-fit max-w-full"
+          />
+          <SelectBase
+            aria-label="Compare with"
+            size="sm"
+            options={COMPARE_OPTIONS}
+            value={compare}
+            onChange={setCompare}
+            startIcon={<History className="size-4" />}
+            className="w-fit max-w-full"
+            menuClassName="w-56"
           />
           <SelectBase
             aria-label="Workspace filter"
@@ -177,6 +166,9 @@ export default function DashboardPage() {
             options={workspaceOptions}
             value={workspace}
             onChange={setWorkspaceChoice}
+            prefix="Workspace"
+            startIcon={<Layers className="size-4" />}
+            className="w-fit max-w-full"
             menuClassName="w-56 max-w-[calc(100vw-2rem)]"
           />
           {canSeeWorkflows && (
@@ -186,6 +178,9 @@ export default function DashboardPage() {
               options={WORKFLOW_OPTIONS}
               value={active.workflow}
               onChange={setFilter("workflow")}
+              prefix="Workflow"
+              startIcon={<Workflow className="size-4" />}
+              className="w-fit max-w-full"
               menuClassName="w-56 max-w-[calc(100vw-2rem)]"
             />
           )}
@@ -198,6 +193,9 @@ export default function DashboardPage() {
                 options={COUNTRY_OPTIONS}
                 value={active.country}
                 onChange={setFilter("country")}
+                prefix="Country"
+                startIcon={<Globe className="size-4" />}
+                className="w-fit max-w-full"
                 menuClassName="w-56 max-w-[calc(100vw-2rem)]"
               />
               <SelectBase
@@ -206,8 +204,10 @@ export default function DashboardPage() {
                 options={SERVICE_OPTIONS}
                 value={active.service}
                 onChange={setFilter("service")}
+                prefix="Service"
+                startIcon={<ScanFace className="size-4" />}
+                className="w-fit max-w-full"
                 menuClassName="w-64 max-w-[calc(100vw-2rem)]"
-                align="right"
               />
               <SelectBase
                 aria-label="Verification status"
@@ -215,12 +215,24 @@ export default function DashboardPage() {
                 options={STATUS_OPTIONS}
                 value={active.status}
                 onChange={setFilter("status")}
+                prefix="Status"
+                startIcon={<CircleDot className="size-4" />}
+                className="w-fit max-w-full"
                 menuClassName="w-60 max-w-[calc(100vw-2rem)]"
-                align="right"
               />
             </>
           )}
         </div>
+        {import.meta.env.DEV && (
+          <button
+            type="button"
+            onClick={() => setEmptyPreview((value) => !value)}
+            className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-3 text-xs font-medium text-muted hover:text-ink"
+          >
+            <FlaskConical className="size-3.5" aria-hidden="true" />
+            {emptyPreview ? "Show demo data" : "Preview empty account"}
+          </button>
+        )}
         {(filtered || workspaceChoice) && (
           <button
             type="button"
@@ -252,58 +264,63 @@ export default function DashboardPage() {
             <KpiSkeletons />
           ) : (
             <div className="flex flex-col gap-3">
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <KpiTile
-                  icon={Activity}
-                  label="Total sessions"
-                  value={formatNumber(data.current.total)}
-                  change={change(data.current.total, data.previous.total)}
-                  trend={trend("total")}
-                  hint={`${formatNumber(data.current.started)} started by customers`}
-                />
-                <KpiTile
-                  icon={CircleCheckBig}
-                  tone="success"
-                  label="Success rate"
-                  value={asPercent(data.current.successRate)}
-                  change={change(data.current.successRate, data.previous.successRate)}
-                  trend={trend("approved")}
-                  hint="Approved out of approved + rejected"
-                />
-                <KpiTile
-                  icon={Gauge}
-                  tone="info"
-                  label="Completion rate"
-                  value={asPercent(data.current.completionRate)}
-                  change={change(data.current.completionRate, data.previous.completionRate)}
-                  hint="Submitted out of started"
-                />
-                <KpiTile
-                  icon={Timer}
-                  tone="warning"
-                  label="Avg. time"
-                  value={data.current.avgSeconds == null ? "—" : formatDuration(data.current.avgSeconds)}
-                  change={change(data.current.avgSeconds, data.previous.avgSeconds)}
-                  goodWhen="down"
-                  hint="Link opened to submitted (min:sec)"
-                />
-              </div>
+              <section aria-label="Key metrics" className="rounded-2xl border border-line bg-surface p-3 sm:p-4">
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  <KpiTile
+                    label="Total sessions"
+                    value={formatNumber(data.current.total)}
+                    change={change(data.current.total, data.previous.total)}
+                    hint={`${formatNumber(data.current.started)} started by customers`}
+                  />
+                  <KpiTile
+                    label="Success rate"
+                    value={asPercent(data.current.successRate)}
+                    change={change(data.current.successRate, data.previous.successRate)}
+                    hint="Approved out of approved and rejected"
+                  />
+                  <KpiTile
+                    label="Completion rate"
+                    value={asPercent(data.current.completionRate)}
+                    change={change(data.current.completionRate, data.previous.completionRate)}
+                    hint="Submitted out of started"
+                  />
+                  <KpiTile
+                    label="Avg. time"
+                    value={data.current.avgSeconds == null ? "—" : formatDuration(data.current.avgSeconds)}
+                    change={change(data.current.avgSeconds, data.previous.avgSeconds)}
+                    goodWhen="down"
+                    hint="Link opened to submitted (min:sec)"
+                  />
+                </div>
+                <div className="px-2 pt-6 pb-2 sm:px-3">
+                  <h2 className="flex flex-wrap items-baseline gap-x-2 text-[15px] font-semibold">
+                    Completed sessions per day
+                    <span className="text-sm font-normal text-muted">{rangeLabel}</span>
+                  </h2>
+                  <div className="mt-3">
+                    {data.current.finished === 0 ? (
+                      <ChartEmpty>No completed sessions match these filters.</ChartEmpty>
+                    ) : (
+                      <TrendChart
+                        label={`Completed sessions per day, ${rangeLabel}`}
+                        labels={data.trend.labels}
+                        current={data.trend.current}
+                        currentRange={data.trend.currentRange}
+                        compare={
+                          compare === "none" ? null : compare === "lastYear" ? data.trend.lastYear : data.trend.previous
+                        }
+                        compareRange={compare === "lastYear" ? data.trend.lastYearRange : data.trend.previousRange}
+                      />
+                    )}
+                  </div>
+                </div>
+              </section>
               <StatusStrip totals={data.current} linkable={canAccess(role, "verifications")} />
             </div>
           )}
 
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-              <Panel title="Verification volume" description={`Completed sessions by outcome, ${rangeLabel}.`}>
-                {!ready ? (
-                  loadingBlock("h-64")
-                ) : data.current.finished === 0 ? (
-                  <ChartEmpty>No completed sessions match these filters.</ChartEmpty>
-                ) : (
-                  <VolumeChart series={data.series} />
-                )}
-              </Panel>
-
               <div className="grid gap-6 xl:grid-cols-2">
                 <Panel title="Status distribution" description="Every session in the period.">
                   {!ready ? (
