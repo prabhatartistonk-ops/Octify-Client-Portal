@@ -3,10 +3,6 @@ import { Badge } from "./Badge";
 import { Card, CardBody, CardHeader } from "./Card";
 import { PageHeader } from "./PageHeader";
 
-/*
-  Temporary page for a module that is not built yet.
-  Replace it with the real screens when that module's day comes.
-*/
 export function ModulePlaceholder({ title, description, guideSection, prd, screens = [] }) {
   return (
     <>

@@ -35,7 +35,6 @@ function RailButton({ label, children, className, ...props }) {
   );
 }
 
-// Narrow strip on large screens: workspaces to switch between (PR-029, PR-031) and a few global controls.
 export function Rail() {
   const role = useAuthStore((state) => state.user?.role);
   const workspaceId = useWorkspaceStore((state) => state.workspaceId);

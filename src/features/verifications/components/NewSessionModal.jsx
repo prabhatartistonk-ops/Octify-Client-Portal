@@ -9,7 +9,7 @@ import { Input } from "../../../components/ui/Input";
 import { Modal } from "../../../components/ui/Modal";
 import { Select } from "../../../components/ui/Select";
 import { useAsyncAction } from "../../../hooks/useAsyncAction";
-import { DEMO_USER, DEMO_WALLET, workspaceName } from "../../../lib/demoData";
+import { DEMO_USER, workspaceName } from "../../../lib/demoData";
 import { useStartableWorkflows, workflowName } from "../../workflows/stores/useWorkflowsStore";
 import { formatDateTime, formatMoney } from "../../../lib/formatters";
 import { cn } from "../../../lib/utils";
@@ -20,7 +20,9 @@ import { useRecords } from "../hooks/useRecords";
 import { useVerificationsStore } from "../stores/useVerificationsStore";
 import { newRecord } from "../utils/records";
 import { CopyLink } from "./CopyLink";
+import { QrCode } from "./QrCode";
 import { SessionStatusBadge } from "./StatusBadges";
+import { useWalletStore } from "../../billing/stores/useWalletStore";
 
 const OPEN_STATUSES = ["pending", "inProgress", "resubmission"];
 
@@ -43,6 +45,12 @@ function Created({ record }) {
         Send the link to this customer only. It works until the session expires.
       </Alert>
       <CopyLink url={record.url} />
+      <div className="flex flex-wrap items-center gap-4 rounded-xl bg-surface-muted/50 p-4">
+        <QrCode value={record.url} size={120} />
+        <p className="max-w-xs text-sm text-ink-soft">
+          On a computer with the customer? They can scan this with their phone to carry on there.
+        </p>
+      </div>
       <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
         {facts.map(([label, value]) => (
           <div key={label} className="min-w-0">
@@ -77,11 +85,12 @@ export function NewSessionModal({ previous, onClose }) {
   const [allowDuplicate, setAllowDuplicate] = useState(false);
   const [lowBalance, setLowBalance] = useState(false);
   const [created, setCreated] = useState(null);
+  const spendableBalance = useWalletStore((state) => state.available - state.reserved);
 
   const workflow = workflows.find((item) => item.id === values.workflow);
   const sandbox = environment === "sandbox";
   const price = workflow ? workflow.steps.reduce((sum, step) => sum + (SERVICES[step]?.price ?? 0), 0) : 0;
-  const spendable = lowBalance ? 50 : DEMO_WALLET.available - DEMO_WALLET.reserved;
+  const spendable = lowBalance ? 50 : spendableBalance;
   const insufficient = !sandbox && workflow && spendable < price;
   const duplicate =
     values.ref.trim() &&

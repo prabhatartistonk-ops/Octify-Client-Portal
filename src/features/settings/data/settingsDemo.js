@@ -5,16 +5,6 @@ import { DEMO_USER } from "../../../lib/demoData";
   Replace with API data when the account service is connected.
 */
 
-// Planned languages (PRD 62.1).
-export const LANGUAGE_OPTIONS = [
-  { value: "en", label: "English" },
-  { value: "hi", label: "Hindi" },
-  { value: "sw", label: "Swahili" },
-  { value: "es", label: "Spanish" },
-  { value: "fr", label: "French" },
-  { value: "ht", label: "Haitian Creole" },
-];
-
 export const TIME_ZONE_OPTIONS = [
   "Asia/Kolkata",
   "Africa/Dar_es_Salaam",
@@ -32,14 +22,6 @@ export const TIME_ZONE_OPTIONS = [
   "UTC",
 ].map((zone) => ({ value: zone, label: zone.replaceAll("_", " ") }));
 
-// Notification categories (PR-332). Security alerts are mandatory (PR-334).
-export const NOTIFICATION_PREFERENCES = [
-  { id: "verifications", label: "Verification updates", description: "Approvals, rejections and resubmissions." },
-  { id: "reviews", label: "Review assignments", description: "When a record is assigned to you." },
-  { id: "billing", label: "Billing and wallet alerts", description: "Low balance, top-ups and invoices." },
-  { id: "security", label: "Security alerts", description: "New sign-ins and account changes.", mandatory: true },
-];
-
 export const DEMO_PROFILE = {
   fullName: DEMO_USER.name,
   email: DEMO_USER.email,
@@ -47,7 +29,6 @@ export const DEMO_PROFILE = {
   language: DEMO_USER.language,
   timeZone: DEMO_USER.timeZone,
   avatarUrl: "",
-  notifications: { verifications: true, reviews: true, billing: false, security: true },
 };
 
 export const DEMO_TWO_FACTOR = {

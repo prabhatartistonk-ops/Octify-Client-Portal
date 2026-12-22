@@ -9,7 +9,7 @@ import { useAsyncAction } from "../../../hooks/useAsyncAction";
 import { formatDateTime, maskValue } from "../../../lib/formatters";
 import { DEMO_SESSIONS } from "../data/settingsDemo";
 import { settingsMockService } from "../data/settingsMockService";
- 
+
 export function ActiveSessionsCard() {
   const [sessions, setSessions] = useState(DEMO_SESSIONS);
   const [pendingId, setPendingId] = useState(null);

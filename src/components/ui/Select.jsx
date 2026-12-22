@@ -14,14 +14,12 @@ const TRIGGER_SIZES = {
   sm: "h-9 rounded-full px-3.5 font-medium",
 };
 
-// Keep in step with the menu's max-h-72 (18rem).
 const MENU_MAX_HEIGHT_PX = 288;
 const VIEWPORT_GAP_PX = 16;
 const TYPEAHEAD_RESET_MS = 600;
 
 const normalise = (text) => String(text).toLowerCase();
 
-// Next enabled option from `start` in direction `step` (1 or -1). Returns -1 if none.
 function findEnabled(options, start, step) {
   for (let index = start; index >= 0 && index < options.length; index += step) {
     if (!options[index].disabled) return index;
@@ -29,16 +27,6 @@ function findEnabled(options, start, step) {
   return -1;
 }
 
-/*
-  Custom select used everywhere instead of the native <select>.
-  Follows the WAI-ARIA "select-only combobox" pattern: keyboard (arrows, Home/End,
-  Enter/Space, Esc, Tab, type-ahead), screen reader roles, and click outside to close.
-
-  options: [{ value, label, triggerLabel?, description?, disabled? }]
-  onChange(value): called with the chosen option's value (not an event).
-  searchable: adds a search box, for long lists such as countries or time zones.
-  name: set on the trigger button, so forms can focus it with [name="..."].
-*/
 export function SelectBase({
   id,
   name,
@@ -116,7 +104,6 @@ export function SelectBase({
     if (next !== -1) setActiveIndex(next);
   }
 
-  // Type a few letters to jump to a matching option, like the native select.
   function handleTypeahead(character) {
     const state = typeahead.current;
     clearTimeout(state.timer);
@@ -170,7 +157,7 @@ export function SelectBase({
         break;
       case "Escape":
         if (!open) break;
-        // Stop here so a surrounding modal or menu doesn't close too.
+
         event.preventDefault();
         event.stopPropagation();
         closeMenu();
@@ -185,7 +172,6 @@ export function SelectBase({
     }
   }
 
-  // Close on a click outside.
   useEffect(() => {
     if (!open) return undefined;
     const onPointerDown = (event) => {
@@ -195,18 +181,15 @@ export function SelectBase({
     return () => document.removeEventListener("mousedown", onPointerDown);
   }, [closeMenu, open]);
 
-  // Move focus into the search box when it opens.
   useEffect(() => {
     if (open && searchable) searchRef.current?.focus();
   }, [open, searchable]);
 
-  // Keep the highlighted option in view.
   useEffect(() => {
     if (!open || activeIndex < 0) return;
     listRef.current?.querySelector(`[data-index="${activeIndex}"]`)?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, open]);
 
-  // Clear the type-ahead timer on unmount.
   useEffect(() => {
     const state = typeahead.current;
     return () => clearTimeout(state.timer);
@@ -344,7 +327,7 @@ export function Select({ label, hint, error, required, id, ...props }) {
   const autoId = useId();
   const selectId = id ?? autoId;
   return (
-    <Field label={label} hint={hint} error={error} required={required} id={selectId}>
+    <Field label={label} hint={hint} error={error} id={selectId}>
       <SelectBase
         id={selectId}
         required={required}

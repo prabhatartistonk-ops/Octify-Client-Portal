@@ -199,7 +199,7 @@ export function AssignModal({ records, onClose, onDone }) {
 }
 
 // Request deletion (PR-279 to PR-286): needs a second approver, and records under retention rules stay.
-export function DeleteModal({ records, onClose, onDone }) {
+function DeleteModal({ records, onClose, onDone }) {
   const requestDeletion = useVerificationsStore((state) => state.requestDeletion);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");

@@ -116,3 +116,25 @@ export const EXPORT_DELIVERY = [
   { value: "link", label: "Secure download link", text: "Password-protected link that expires after 24 hours" },
   { value: "storage", label: "Your storage", text: "Written to the storage connected in Storage settings" },
 ];
+
+/*
+  How a check that couldn't finish is reported (PR-420). A provider timeout is never shown as passed (PR-427).
+  next: what happens to the session.
+*/
+export const CHECK_ERRORS = {
+  temporary: {
+    label: "Temporary failure",
+    next: "Tried again automatically. If it keeps failing, the session goes to manual review.",
+  },
+  permanent: {
+    label: "Permanent failure",
+    next: "This check can't pass for this session. The decision rules handle it.",
+  },
+  unsupported: { label: "Unsupported document", next: "The customer is asked to use an accepted document." },
+  insufficient: { label: "Not enough information", next: "The customer is asked for the missing details." },
+  invalid: { label: "Invalid input", next: "The customer is asked to correct what they entered." },
+  provider: {
+    label: "Provider failure",
+    next: "The outside service didn't answer in time. It counts as not passed, and the session goes to manual review.",
+  },
+};

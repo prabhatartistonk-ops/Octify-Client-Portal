@@ -32,12 +32,16 @@ import { WorkflowNav } from "../components/WorkflowNav";
 import { WORKFLOW_STATUSES } from "../data/workflowsConfig";
 import { useWorkflows } from "../stores/useWorkflowsStore";
 import { getWorkflowAccess } from "../utils/access";
+import { useListState } from "../../../hooks/useListState";
+import { ListError, ListLoading } from "../../../components/ui/ListLoading";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const ALL = { value: "all", label: "All", triggerLabel: "All" };
 const shortDate = (iso) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(iso));
 
 // 7.1 Workflow list (PR-059, PR-060, PR-057).
 export default function WorkflowListPage() {
+  const { loading, failed, retry } = useListState();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const role = useAuthStore((state) => state.user?.role);
@@ -202,7 +206,11 @@ export default function WorkflowListPage() {
           </label>
         </div>
 
-        {rows.length === 0 ? (
+        {loading ? (
+          <ListLoading label="Loading workflows" />
+        ) : failed ? (
+          <ListError what="workflows" onRetry={retry} />
+        ) : rows.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-6 py-20 text-center">
             <WorkflowIcon className="size-6 text-muted" aria-hidden="true" />
             <p className="font-semibold">{base.length ? "No workflows in this view" : "No workflows yet"}</p>
@@ -224,46 +232,46 @@ export default function WorkflowListPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm md:min-w-[980px]">
-              <thead className="text-xs whitespace-nowrap text-muted">
-                <tr className="border-b border-line">
-                  <th scope="col" className="py-3 pr-3 pl-5 font-medium">
+            <Table className="w-full text-left text-sm md:min-w-[980px]">
+              <THead className="text-xs whitespace-nowrap text-muted">
+                <Tr className="border-b border-line">
+                  <Th scope="col" className="py-3 pr-3 pl-5 font-medium">
                     Workflow
-                  </th>
-                  <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                     Type
-                  </th>
-                  <th scope="col" className="px-3 py-3 font-medium">
+                  </Th>
+                  <Th scope="col" className="px-3 py-3 font-medium">
                     Status
-                  </th>
-                  <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                     Version
-                  </th>
-                  <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                     Steps
-                  </th>
-                  <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                     Countries
-                  </th>
-                  <th scope="col" className="hidden px-3 py-3 text-right font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden px-3 py-3 text-right font-medium md:table-cell">
                     Sessions
-                  </th>
-                  <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                     Last updated
-                  </th>
-                  <th scope="col" className="py-3 pr-4 pl-3">
+                  </Th>
+                  <Th scope="col" className="py-3 pr-4 pl-3">
                     <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
+                  </Th>
+                </Tr>
+              </THead>
+              <TBody className="divide-y divide-line">
                 {rows.map((item) => (
-                  <tr
+                  <Tr
                     key={item.id}
                     onClick={() => navigate(`/workflows/${item.id}`)}
                     className="cursor-pointer transition-colors hover:bg-surface-muted/50"
                   >
-                    <td className="py-3 pr-3 pl-5">
+                    <Td className="py-3 pr-3 pl-5">
                       <Link
                         to={`/workflows/${item.id}`}
                         onClick={(event) => event.stopPropagation()}
@@ -274,41 +282,41 @@ export default function WorkflowListPage() {
                       <span className="mt-0.5 block max-w-sm truncate text-xs text-muted">
                         {item.description || "No description"} · {workspaceName(item.workspaceId)}
                       </span>
-                    </td>
-                    <td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
+                    </Td>
+                    <Td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
                       {item.type === "kyb" ? "Business" : "Customer"}
-                    </td>
-                    <td className="px-3 py-3 whitespace-nowrap">
+                    </Td>
+                    <Td className="px-3 py-3 whitespace-nowrap">
                       <WorkflowStatusBadge status={item.status} />
-                    </td>
-                    <td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
+                    </Td>
+                    <Td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
                       {item.version ? `v${item.version}` : "—"}
                       {item.draft && (
                         <span className="ml-1.5 rounded-md bg-surface-muted px-1.5 py-0.5 text-xs text-muted">
                           v{item.version + 1} draft
                         </span>
                       )}
-                    </td>
-                    <td className="hidden px-3 py-3 text-ink-soft tabular-nums md:table-cell">
+                    </Td>
+                    <Td className="hidden px-3 py-3 text-ink-soft tabular-nums md:table-cell">
                       {(item.draft?.config ?? item.config).steps.length}
-                    </td>
-                    <td className="hidden px-3 py-3 text-ink-soft md:table-cell">
+                    </Td>
+                    <Td className="hidden px-3 py-3 text-ink-soft md:table-cell">
                       {(item.draft?.config ?? item.config).countries.join(", ") || "—"}
-                    </td>
-                    <td className="hidden px-3 py-3 text-right text-ink-soft tabular-nums md:table-cell">
+                    </Td>
+                    <Td className="hidden px-3 py-3 text-right text-ink-soft tabular-nums md:table-cell">
                       {formatNumber(sessions[item.id] ?? 0)}
-                    </td>
-                    <td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
+                    </Td>
+                    <Td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
                       {shortDate(item.updatedAt)}
                       <span className="block text-xs text-muted">{memberName(item.updatedBy)}</span>
-                    </td>
-                    <td className="py-3 pr-4 pl-3 text-right">
+                    </Td>
+                    <Td className="py-3 pr-4 pl-3 text-right">
                       <ActionMenu items={actions(item)} label={`Actions for ${item.name}`} />
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </Table>
           </div>
         )}
         <footer className="border-t border-line px-4 py-2.5 text-sm text-muted sm:px-5">

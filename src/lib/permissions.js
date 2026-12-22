@@ -12,6 +12,7 @@ const ALL = [
   "verifications",
   "review",
   "workflows",
+  "fraud",
   "developers",
   "storage",
   "reports",
@@ -27,13 +28,14 @@ const ALL = [
 
 const COMMON = ["dashboard", "notifications", "support", "settings"];
 
-export const ROLE_ACCESS = {
+const ROLE_ACCESS = {
   Admin: ALL,
   Manager: [
     ...COMMON,
     "verifications",
     "review",
     "workflows",
+    "fraud",
     "developers",
     "storage",
     "reports",
@@ -43,10 +45,10 @@ export const ROLE_ACCESS = {
     "branding",
     "security",
   ],
-  Developer: [...COMMON, "verifications", "workflows", "developers", "storage", "reports", "workspaces"],
-  Reviewer: [...COMMON, "verifications", "review", "reports"],
+  Developer: [...COMMON, "verifications", "workflows", "fraud", "developers", "storage", "reports", "workspaces"],
+  Reviewer: [...COMMON, "verifications", "review", "fraud", "reports"],
   Finance: [...COMMON, "reports", "billing"],
-  "Read Only": [...COMMON, "verifications", "review", "workflows", "reports", "workspaces", "branding"],
+  "Read Only": [...COMMON, "verifications", "review", "workflows", "fraud", "reports", "workspaces", "branding"],
 };
 
 export function canAccess(role, moduleKey) {

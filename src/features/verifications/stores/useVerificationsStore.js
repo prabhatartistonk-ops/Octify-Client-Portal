@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { DEMO_USER } from "../../../lib/demoData";
+import { syncAcrossTabs } from "../../../lib/crossTabSync";
 
 const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 const daysAhead = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
@@ -190,3 +191,5 @@ export const useVerificationsStore = create(
     { name: "octify-verifications", version: 1 },
   ),
 );
+
+syncAcrossTabs(useVerificationsStore);

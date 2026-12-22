@@ -294,6 +294,8 @@ function checkStatuses(record, steps) {
       case "review": {
         const flag = steps.includes(record.reviewFlag) ? record.reviewFlag : "face";
         if (step === flag) return "Manual Review Required";
+        // Some reviews come from an outside check that timed out (PR-420, PR-427).
+        if (step === "phone" && random() < 0.5) return "Error";
         return step === "device" && flag === "face" ? "Warning" : "Passed";
       }
       case "resubmission":
@@ -598,7 +600,7 @@ function buildTimeline(record, checks) {
   return events;
 }
 
-export const REVIEW_REASONS = {
+const REVIEW_REASONS = {
   face: "Face match uncertain",
   document: "Document authenticity unclear",
   address: "Name on proof of address doesn't match",
@@ -617,10 +619,18 @@ function buildRisk(record, checks, random) {
   return {
     level: record.risk,
     factors,
+    score:
+      record.risk === "Unknown"
+        ? null
+        : { Low: 8, Medium: 42, High: 72 }[record.risk] +
+          Math.floor(random() * ({ Low: 28, Medium: 26, High: 26 }[record.risk] ?? 0)),
     rules:
       record.risk === "Unknown"
         ? []
-        : ["RISK-03 Face score below 0.80", "RISK-07 VPN on first session"].slice(0, factors.length > 1 ? 2 : 1),
+        : ["FR-103 v3 Document number used before", "FR-108 v1 VPN on a new customer"].slice(
+            0,
+            factors.length > 1 ? 2 : 1,
+          ),
     confidence: record.risk === "Unknown" ? "—" : `${Math.round(80 + random() * 15)}%`,
   };
 }
@@ -643,7 +653,15 @@ export function buildDetail(record) {
   // A reviewer's decision changes the session status, not the original check results.
   const checked = record.decidedFrom ? { ...record, status: record.decidedFrom } : record;
   const statuses = checkStatuses(checked, workflow.steps);
-  const checks = workflow.steps.map((step, index) => buildCheck(step, statuses[index], record, customer, random));
+  const checks = workflow.steps.map((step, index) => {
+    const check = buildCheck(step, statuses[index], record, customer, random);
+    if (check.status !== "Error") return check;
+    return {
+      ...check,
+      error: "provider",
+      summary: "The phone network didn't answer in time. Not counted as passed.",
+    };
+  });
   const docRan = checks[0] && !["Not Started", "In Progress"].includes(checks[0].status);
   const ocr = docRan
     ? {
@@ -759,7 +777,7 @@ export function buildDetail(record) {
                 : record.status === "review"
                   ? risk.factors.filter((factor) => factor !== "VPN or proxy in use")
                   : [`Session ${record.status}`],
-          ruleVersion: `Decision rules v${workflow.version}.0`,
+          ruleVersion: `Workflow rules v${workflow.version} · Fraud rules (${risk.rules.length || "none"} matched) · Risk levels v3`,
         }
       : null,
   };

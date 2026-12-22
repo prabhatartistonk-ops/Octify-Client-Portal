@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { Input } from "../../../../components/ui/Input";
-import { Select } from "../../../../components/ui/Select";
+import { Select, SelectBase } from "../../../../components/ui/Select";
 import { Textarea } from "../../../../components/ui/Textarea";
 import { DEMO_COMPANY } from "../../../../lib/demoData";
 import { cn } from "../../../../lib/utils";
@@ -78,11 +78,19 @@ const TONES = {
   unsuccessful: "text-red-500",
 };
 
+// What customers see when something goes wrong (PR-418 to PR-425).
 const SITUATIONS = [
   { value: "none", label: "Normal" },
-  { value: "camera", label: "Camera blocked" },
+  { value: "camera", label: "Camera permission denied" },
+  { value: "noCamera", label: "No camera found" },
+  { value: "unsupported", label: "Browser not supported" },
+  { value: "interrupted", label: "Camera interrupted" },
+  { value: "captureFailed", label: "Photo couldn't be taken" },
+  { value: "retry", label: "Photo not usable" },
   { value: "offline", label: "Weak connection" },
-  { value: "retry", label: "Try again" },
+  { value: "expired", label: "Session expired" },
+  { value: "unavailable", label: "A check is unavailable" },
+  { value: "storage", label: "Files still saving" },
 ];
 
 /*
@@ -337,12 +345,14 @@ export function PreviewSection({ config, readOnly, onChange }) {
       >
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted">Show:</span>
-          <Segmented
-            label="Situation"
-            group="preview-situation"
+          <SelectBase
+            aria-label="Situation"
+            size="sm"
             options={SITUATIONS}
             value={situation}
             onChange={setSituation}
+            className="w-fit"
+            menuClassName="w-64"
           />
         </div>
         <div className="mt-4 flex justify-center rounded-xl bg-surface-muted/60 p-6">
@@ -641,6 +651,48 @@ function Situation({ kind }) {
       title: "Let's try that again",
       text: "We couldn't use that photo. Move somewhere brighter and keep the whole document in the frame.",
       action: "Retake",
+    },
+    noCamera: {
+      icon: CameraOff,
+      title: "We can't find a camera",
+      text: "Connect a camera, or open the same link on your phone. Your progress is saved.",
+      action: "Continue on phone",
+    },
+    unsupported: {
+      icon: Globe,
+      title: "This browser can't take photos",
+      text: "Open the link in a recent version of Chrome, Safari, Edge or Firefox.",
+      action: "Copy link",
+    },
+    interrupted: {
+      icon: CameraOff,
+      title: "The camera stopped",
+      text: "Another app may have used the camera, or the screen locked. Your earlier steps are saved.",
+      action: "Start camera again",
+    },
+    captureFailed: {
+      icon: Camera,
+      title: "The photo wasn't taken",
+      text: "Hold your phone steady and try again. Nothing was sent.",
+      action: "Try again",
+    },
+    expired: {
+      icon: Clock,
+      title: "This link has expired",
+      text: "For your security, links stop working after a while. Nothing you shared was used. Ask for a new link to start again.",
+      action: "Ask for a new link",
+    },
+    unavailable: {
+      icon: Info,
+      title: "One check isn't available right now",
+      text: "Your details are saved and the check runs as soon as it's back. You don't need to do anything.",
+      action: "Continue",
+    },
+    storage: {
+      icon: Clock,
+      title: "Still saving your files",
+      text: "Please keep this page open. We'll only say you're done once everything is safely saved.",
+      action: "Keep waiting",
     },
   }[kind];
   const Icon = content.icon;

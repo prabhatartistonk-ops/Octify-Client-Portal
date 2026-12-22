@@ -4,15 +4,10 @@ import { formatBytes, formatDate } from "../../lib/formatters";
 import { cn } from "../../lib/utils";
 import { Field } from "./Input";
 
-/*
-  Document upload with drag and drop. Keeps a list of uploaded file records ({ id, name, size, type, uploadedAt }).
-  upload(file) sends one file and resolves to its record; checks type and size before sending.
-*/
 export function FileUpload({
   label,
   hint,
   error,
-  required,
   name,
   files = [],
   onChange,
@@ -54,7 +49,7 @@ export function FileUpload({
   const showDropZone = multiple || (!files.length && !busy);
 
   return (
-    <Field label={label} hint={hint ?? rules} error={shownError} required={required} id={id}>
+    <Field label={label} hint={hint ?? rules} error={shownError} id={id}>
       <div className="flex flex-col gap-2">
         {files.length > 0 && (
           <ul className="flex flex-col gap-2">

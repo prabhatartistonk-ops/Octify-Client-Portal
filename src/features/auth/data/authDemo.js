@@ -12,7 +12,6 @@ export const DEMO = {
   wrongPassword: "WrongPassword1!",
   disabledEmail: "disabled@demo.octify",
   lockedEmail: "locked@demo.octify",
-  ssoDomain: DEMO_DOMAIN,
   resetTokens: { valid: "demo", expired: "expired", used: "used" },
   inviteTokens: { valid: "demo", expired: "expired" },
 };
@@ -35,7 +34,6 @@ export const DEMO_HINTS = {
   ],
   code: [`Use code ${DEMO.code}. Any other code shows the wrong-code error.`],
   twoFactor: [`Authenticator or email code: ${DEMO.code}. Recovery code: ${DEMO.recoveryCode}.`],
-  sso: [`Emails at @${DEMO.ssoDomain} have SSO. Other domains show the "not set up" state.`],
   reset: [
     `/reset-password?token=${DEMO.resetTokens.valid} works, token=${DEMO.resetTokens.expired} or ${DEMO.resetTokens.used} show those states.`,
   ],

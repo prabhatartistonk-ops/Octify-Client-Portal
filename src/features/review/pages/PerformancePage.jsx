@@ -6,6 +6,7 @@ import { useAuthStore } from "../../auth/stores/useAuthStore";
 import { useRecords } from "../../verifications/hooks/useRecords";
 import { ReviewNav } from "../components/ReviewNav";
 import { getReviewAccess } from "../utils/access";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const REVIEWERS = DEMO_TEAM.filter((member) => ["Admin", "Manager", "Reviewer"].includes(member.role));
 const MINUTE = 60 * 1000;
@@ -61,45 +62,45 @@ export default function PerformancePage() {
           or speed target.
         </p>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="text-xs whitespace-nowrap text-muted">
-              <tr className="border-b border-line">
-                <th scope="col" className="px-5 py-3 font-medium">
+          <Table className="w-full min-w-[860px] text-left text-sm">
+            <THead className="text-xs whitespace-nowrap text-muted">
+              <Tr className="border-b border-line">
+                <Th scope="col" className="px-5 py-3 font-medium">
                   Reviewer
-                </th>
+                </Th>
                 {COLUMNS.map((column) => (
-                  <th key={column} scope="col" className="px-3 py-3 font-medium last:pr-5">
+                  <Th key={column} scope="col" className="px-3 py-3 font-medium last:pr-5">
                     {column}
-                  </th>
+                  </Th>
                 ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line whitespace-nowrap">
+              </Tr>
+            </THead>
+            <TBody className="divide-y divide-line whitespace-nowrap">
               {REVIEWERS.map((member) => {
                 const row = stats(records, member.id);
                 return (
-                  <tr key={member.id}>
-                    <td className="px-5 py-3">
+                  <Tr key={member.id}>
+                    <Td className="px-5 py-3">
                       <span className="block font-medium text-ink">{member.name}</span>
                       <span className="block text-xs text-muted">{member.role}</span>
-                    </td>
-                    <td className="px-3 py-3 tabular-nums">{formatNumber(row.assigned)}</td>
-                    <td className="px-3 py-3 tabular-nums">{formatNumber(row.completed)}</td>
-                    <td className="px-3 py-3 text-ink-soft tabular-nums">
+                    </Td>
+                    <Td className="px-3 py-3 tabular-nums">{formatNumber(row.assigned)}</Td>
+                    <Td className="px-3 py-3 tabular-nums">{formatNumber(row.completed)}</Td>
+                    <Td className="px-3 py-3 text-ink-soft tabular-nums">
                       {row.average == null ? "—" : `${row.average} min`}
-                    </td>
-                    <td className="px-3 py-3 tabular-nums">{formatNumber(row.pending)}</td>
-                    <td className="px-3 py-3 tabular-nums">{formatNumber(row.escalated)}</td>
-                    <td className="px-3 py-3 pr-5 text-ink-soft">
+                    </Td>
+                    <Td className="px-3 py-3 tabular-nums">{formatNumber(row.pending)}</Td>
+                    <Td className="px-3 py-3 tabular-nums">{formatNumber(row.escalated)}</Td>
+                    <Td className="px-3 py-3 pr-5 text-ink-soft">
                       {row.completed
                         ? `${row.outcomes.approved} approved · ${row.outcomes.rejected} rejected · ${row.outcomes.resubmission} resubmission`
                         : "—"}
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 );
               })}
-            </tbody>
-          </table>
+            </TBody>
+          </Table>
         </div>
       </section>
     </>

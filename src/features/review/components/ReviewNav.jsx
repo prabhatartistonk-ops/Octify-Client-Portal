@@ -1,8 +1,10 @@
 import { NavLink } from "react-router-dom";
 import { cn } from "../../../lib/utils";
 import { TabIndicator } from "../../../components/motion/TabIndicator";
+import { useT } from "../../../hooks/useT";
 
 export function ReviewNav({ access }) {
+  const t = useT();
   const tabs = [
     { to: "/review", label: "Review queue", end: true },
     { to: "/review/kyb", label: "Business reviews (KYB)" },
@@ -27,7 +29,7 @@ export function ReviewNav({ access }) {
         >
           {({ isActive }) => (
             <>
-              {tab.label}
+              {t(tab.label)}
               {isActive && <TabIndicator group="review-sections" />}
             </>
           )}

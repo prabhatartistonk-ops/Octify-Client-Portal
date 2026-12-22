@@ -7,7 +7,9 @@ export const AUTH_ERRORS = {
   INVALID_CODE: "INVALID_CODE",
   INVALID_RECOVERY_CODE: "INVALID_RECOVERY_CODE",
   CODE_EXPIRED: "CODE_EXPIRED",
-  SSO_NOT_CONFIGURED: "SSO_NOT_CONFIGURED",
+  PROVIDER_CANCELLED: "PROVIDER_CANCELLED",
+  PROVIDER_FAILED: "PROVIDER_FAILED",
+  PASSKEY_UNSUPPORTED: "PASSKEY_UNSUPPORTED",
   LINK_EXPIRED: "LINK_EXPIRED",
   LINK_USED: "LINK_USED",
   LINK_INVALID: "LINK_INVALID",
@@ -34,8 +36,10 @@ const MESSAGES = {
   [AUTH_ERRORS.INVALID_CODE]: "That code isn't right. Check it and try again.",
   [AUTH_ERRORS.INVALID_RECOVERY_CODE]: "That recovery code isn't right or has already been used.",
   [AUTH_ERRORS.CODE_EXPIRED]: "This code has expired. Request a new one.",
-  [AUTH_ERRORS.SSO_NOT_CONFIGURED]:
-    "Single sign-on isn't set up for this email domain. Sign in with your password instead.",
+  [AUTH_ERRORS.PROVIDER_CANCELLED]: "Sign-in was cancelled. Try again or choose another way to sign in.",
+  [AUTH_ERRORS.PROVIDER_FAILED]:
+    "We couldn't sign you in with that account. Use the account your company invited, or sign in with your email.",
+  [AUTH_ERRORS.PASSKEY_UNSUPPORTED]: "This browser doesn't support passkeys. Choose another way to sign in.",
   [AUTH_ERRORS.LINK_EXPIRED]: "This link has expired.",
   [AUTH_ERRORS.LINK_USED]: "This link has already been used.",
   [AUTH_ERRORS.LINK_INVALID]: "This link isn't valid.",

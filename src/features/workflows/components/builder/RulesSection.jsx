@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { CircleAlert, CircleCheck, Lock, Plus, Trash2 } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { Button } from "../../../../components/ui/Button";
@@ -8,15 +9,20 @@ import {
   CONDITION_ACTIONS,
   CONDITION_FIELDS,
   DECISION_SIGNALS,
+  DEFAULT_DECISIONS,
   DEPENDENCY_TEXT,
   OPTION_TYPES,
   OUTCOMES,
   PLATFORM_RULES,
   STEP_LIBRARY,
+  TECHNICAL_FAILURE,
   THRESHOLDS,
 } from "../../data/workflowsConfig";
 import { conditionValues } from "../../utils/validate";
 import { NumberField, Section } from "./parts";
+import { APPROVAL_NEEDS, DECISION_ORDER } from "../../../fraud/data/fraudConfig";
+import { useFraudStore } from "../../../fraud/stores/useFraudStore";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../../components/ui/DataTable";
 
 const newRule = () => ({
   id: `c_${Math.random().toString(36).slice(2, 7)}`,
@@ -237,6 +243,13 @@ export function RulesSection({ workflow, config, issues, readOnly, onChange }) {
               );
             })}
           </fieldset>
+          <p className="mt-4 text-xs text-muted">
+            Risk level boundaries are set for the whole company in{" "}
+            <Link to="/fraud/risk" className="font-semibold text-brand-fg hover:underline">
+              Fraud &amp; Risk
+            </Link>
+            .
+          </p>
         </Section>
 
         <Section title="Step dependencies" description="Some checks need information from an earlier step.">
@@ -263,6 +276,8 @@ export function RulesSection({ workflow, config, issues, readOnly, onChange }) {
         </Section>
       </div>
 
+      <DecisionOrder config={config} readOnly={readOnly} onChange={onChange} />
+
       <Section
         title="Decision rules"
         description="What each result leads to. Platform rules come first and can't be changed."
@@ -279,48 +294,48 @@ export function RulesSection({ workflow, config, issues, readOnly, onChange }) {
           ))}
         </ul>
         <div className="-mx-5 overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="text-xs text-muted">
-              <tr className="border-y border-line">
-                <th scope="col" className="px-5 py-2.5 font-medium">
+          <Table className="w-full min-w-[520px] text-left text-sm">
+            <THead className="text-xs text-muted">
+              <Tr className="border-y border-line">
+                <Th scope="col" className="px-5 py-2.5 font-medium">
                   When
-                </th>
-                <th scope="col" className="px-5 py-2.5 font-medium">
+                </Th>
+                <Th scope="col" className="px-5 py-2.5 font-medium">
                   Then
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
+                </Th>
+              </Tr>
+            </THead>
+            <TBody className="divide-y divide-line">
               {DECISION_SIGNALS.map((signal) => {
                 const unused = signal.step && !keys.includes(signal.step);
                 return (
-                  <tr key={signal.id} className={unused ? "opacity-60" : undefined}>
-                    <td className="px-5 py-2.5 text-ink">
+                  <Tr key={signal.id} className={unused ? "opacity-60" : undefined}>
+                    <Td className="px-5 py-2.5 text-ink">
                       {signal.label}
                       {unused && (
                         <span className="block text-xs text-muted">
                           No effect: {STEP_LIBRARY[signal.step].label} isn't in the workflow
                         </span>
                       )}
-                    </td>
-                    <td className="px-5 py-2.5">
+                    </Td>
+                    <Td className="px-5 py-2.5">
                       <SelectBase
                         aria-label={`Outcome when ${signal.label}`}
                         size="sm"
                         options={signal.options.map((value) => ({ value, label: OUTCOMES[value] }))}
-                        value={config.decisions[signal.id]}
+                        value={config.decisions[signal.id] ?? DEFAULT_DECISIONS[signal.id]}
                         onChange={(value) =>
                           onChange({ ...config, decisions: { ...config.decisions, [signal.id]: value } })
                         }
                         disabled={readOnly}
                         className="w-48"
                       />
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 );
               })}
-            </tbody>
-          </table>
+            </TBody>
+          </Table>
         </div>
         {decisionIssues.length > 0 && (
           <ul
@@ -339,6 +354,71 @@ export function RulesSection({ workflow, config, issues, readOnly, onChange }) {
           </ul>
         )}
       </Section>
+    </div>
+  );
+}
+
+/*
+  How the engine decides (PR-190 to PR-196): the fixed order rules run in, what automatic approval needs, the
+  company fraud rules that also run, and what happens on technical failures.
+*/
+function DecisionOrder({ config, readOnly, onChange }) {
+  const fraudRules = useFraudStore((state) => state.rules.filter((rule) => rule.status === "active").length);
+  return (
+    <Section
+      title="How a decision is made"
+      description="Runs in this order for every session. Octify is still validating the exact priority."
+    >
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ol className="flex flex-col gap-2">
+          {DECISION_ORDER.map((step, index) => (
+            <li key={step} className="flex items-center gap-3 text-sm">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-muted text-xs font-semibold text-ink-soft tabular-nums">
+                {index + 1}
+              </span>
+              <span className="text-ink">{step}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="flex flex-col gap-4">
+          <div>
+            <p className="text-sm font-medium text-ink">Automatic approval needs all of these</p>
+            <ul className="mt-1.5 flex list-disc flex-col gap-1 pl-5 text-sm text-ink-soft">
+              {APPROVAL_NEEDS.map((need) => (
+                <li key={need}>{need}</li>
+              ))}
+            </ul>
+          </div>
+          <p className="text-sm text-ink-soft">
+            {fraudRules} company fraud {fraudRules === 1 ? "rule also runs" : "rules also run"}.{" "}
+            <Link to="/fraud/rules" className="font-semibold text-brand-fg hover:underline">
+              Fraud rules
+            </Link>
+          </p>
+          <SelectField
+            label="When a service fails"
+            value={config.technicalFailure ?? "retry"}
+            disabled={readOnly}
+            onChange={(technicalFailure) => onChange({ ...config, technicalFailure })}
+          />
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function SelectField({ label, value, disabled, onChange }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-sm font-medium text-ink">{label}</p>
+      <SelectBase
+        aria-label={label}
+        options={Object.entries(TECHNICAL_FAILURE).map(([key, text]) => ({ value: key, label: text }))}
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+      />
+      <p className="mt-1.5 text-xs text-muted">A technical failure is never counted as a failed identity check.</p>
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
   EMPTY_AGREEMENTS,
   EMPTY_BUSINESS,
 } from "../data/onboardingDemo";
+import { syncAcrossTabs } from "../../../lib/crossTabSync";
 
 const INITIAL_STATE = {
   status: "Sandbox Active",
@@ -106,3 +107,5 @@ export const useOnboardingStore = create(
 );
 
 export const useOnboardingStatus = () => useOnboardingStore((state) => state.status);
+
+syncAcrossTabs(useOnboardingStore);

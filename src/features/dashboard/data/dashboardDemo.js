@@ -1,11 +1,4 @@
-import {
-  DEMO_NOTIFICATIONS,
-  DEMO_VERIFICATIONS,
-  DEMO_WALLET,
-  DEMO_WEBHOOK_URL,
-  DEMO_WORKFLOWS,
-  DEMO_WORKSPACES,
-} from "../../../lib/demoData";
+import { DEMO_VERIFICATIONS, DEMO_WEBHOOK_URL, DEMO_WORKFLOWS, DEMO_WORKSPACES } from "../../../lib/demoData";
 import { formatMoney } from "../../../lib/formatters";
 import { DEMO_RECORDS } from "../../verifications/data/verificationsDemo";
 
@@ -318,73 +311,73 @@ export function filterRecentSessions(sessions, filters) {
 // Same records as the Manual Review queue, so both screens show one number.
 const REVIEW_WAITING = DEMO_RECORDS.filter((record) => record.status === "review").length;
 
-export const DEMO_ALERTS = [
-  DEMO_WALLET.available < DEMO_WALLET.lowBalanceAlert && {
-    id: "al_wallet",
-    tone: "danger",
-    title: "Wallet balance is low",
-    text: `${formatMoney(DEMO_WALLET.available, DEMO_WALLET.currency)} is below your ${formatMoney(DEMO_WALLET.lowBalanceAlert, DEMO_WALLET.currency)} alert level. New sessions stop when the balance can't cover them.`,
-    to: "/billing",
-    action: "Top up wallet",
-    module: "billing",
-  },
-  {
-    id: "al_review",
-    tone: "warning",
-    title: `${REVIEW_WAITING} sessions waiting for manual review`,
-    text: "Flagged sessions need a reviewer's decision before they're final.",
-    to: "/review",
-    action: "Open queue",
-    module: "review",
-  },
-  {
-    id: "al_webhook",
-    tone: "danger",
-    title: "Webhook deliveries failing",
-    text: `${DEMO_WEBHOOK_URL} returned 500 on the last 3 retries.`,
-    to: "/developers",
-    action: "View delivery log",
-    module: "developers",
-  },
-  {
-    id: "al_storage",
-    tone: "danger",
-    title: "Storage connection failed",
-    text: "Octify couldn't write to your S3 bucket. Affected sessions are paused until it's fixed.",
-    to: "/storage",
-    action: "Check storage",
-    module: "storage",
-  },
-  {
-    id: "al_key",
-    tone: "warning",
-    title: "Sandbox API key expires in 7 days",
-    text: "Create a new key before it expires so test calls keep working.",
-    to: "/developers",
-    action: "Manage keys",
-    module: "developers",
-  },
-  {
-    id: "al_security",
-    tone: "warning",
-    title: "New sign-in from an unknown device",
-    text: "Firefox on Linux, unknown location. If this wasn't you, change your password.",
-    to: "/settings/security",
-    action: "Review activity",
-    module: null,
-  },
-  {
-    id: "al_maintenance",
-    tone: "info",
-    title: "Scheduled maintenance",
-    text: "Sunday 21 Dec, 02:00–03:00 IST. Verification links may be slower during this window.",
-    to: "/notifications",
-    action: "View details",
-    module: null,
-  },
-].filter(Boolean);
-
-export { DEMO_NOTIFICATIONS };
+// The wallet alert follows the live balance, so it matches the top bar and the Wallet page.
+export const buildAlerts = (wallet) =>
+  [
+    wallet.available < wallet.lowBalanceAlert && {
+      id: "al_wallet",
+      tone: "danger",
+      title: "Wallet balance is low",
+      text: `${formatMoney(wallet.available)} is below your ${formatMoney(wallet.lowBalanceAlert)} alert level. New sessions stop when the balance can't cover them.`,
+      to: "/billing/wallet",
+      action: "Top up wallet",
+      module: "billing",
+    },
+    {
+      id: "al_review",
+      tone: "warning",
+      title: `${REVIEW_WAITING} sessions waiting for manual review`,
+      text: "Flagged sessions need a reviewer's decision before they're final.",
+      to: "/review",
+      action: "Open queue",
+      module: "review",
+    },
+    {
+      id: "al_webhook",
+      tone: "danger",
+      title: "Webhook deliveries failing",
+      text: `${DEMO_WEBHOOK_URL} returned 500 on the last 3 retries.`,
+      to: "/developers/webhooks/deliveries",
+      action: "View delivery log",
+      module: "developers",
+    },
+    {
+      id: "al_storage",
+      tone: "danger",
+      title: "Storage connection failed",
+      text: "Octify couldn't write to your S3 bucket. Affected sessions are paused until it's fixed.",
+      to: "/storage/health",
+      action: "Check storage",
+      module: "storage",
+    },
+    {
+      id: "al_key",
+      tone: "warning",
+      title: "Sandbox API key expires in 7 days",
+      text: "Create a new key before it expires so test calls keep working.",
+      to: "/developers/keys",
+      action: "Manage keys",
+      module: "developers",
+    },
+    {
+      id: "al_security",
+      tone: "warning",
+      title: "New sign-in from an unknown device",
+      text: "Firefox on Linux, unknown location. If this wasn't you, change your password.",
+      to: "/settings/security",
+      action: "Review activity",
+      module: null,
+    },
+    {
+      id: "al_maintenance",
+      tone: "info",
+      title: "Scheduled maintenance",
+      text: "Sunday 21 Dec, 02:00–03:00 IST. Verification links may be slower during this window.",
+      to: "/notifications",
+      action: "View details",
+      module: null,
+    },
+  ].filter(Boolean);
 
 export const DEMO_CHECKLIST = [
   {

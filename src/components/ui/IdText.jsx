@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
-// IDs, keys and references in mono font with a copy button.
 export function IdText({ value, label = "Copy" }) {
   const [copied, setCopied] = useState(false);
   async function copy() {

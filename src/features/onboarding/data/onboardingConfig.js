@@ -180,7 +180,7 @@ export const FILE_RULES = {
 };
 
 // Extra documents by registration country (PR-024). To confirm with the compliance team.
-export const COUNTRY_DOCUMENTS = {
+const COUNTRY_DOCUMENTS = {
   IN: [
     { id: "gst", label: "GST registration certificate" },
     { id: "pan", label: "Company PAN card" },
@@ -197,7 +197,7 @@ export const COUNTRY_DOCUMENTS = {
   ],
 };
 
-export const DEFAULT_COUNTRY_DOCUMENTS = [{ id: "regulator", label: "Any document your regulator requires" }];
+const DEFAULT_COUNTRY_DOCUMENTS = [{ id: "regulator", label: "Any document your regulator requires" }];
 
 export function getCountryDocuments(countryCode) {
   return COUNTRY_DOCUMENTS[countryCode] ?? DEFAULT_COUNTRY_DOCUMENTS;

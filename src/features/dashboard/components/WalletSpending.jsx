@@ -22,15 +22,13 @@ export function WalletSpending({ wallet, spending, rangeLabel }) {
         <div>
           <p className="text-sm text-muted">Available balance</p>
           <p className={cn("mt-1 text-3xl font-semibold tracking-tight tabular-nums", low && "text-danger")}>
-            {formatMoney(wallet.available, wallet.currency)}
+            {formatMoney(wallet.available)}
           </p>
-          <p className="mt-1 text-xs text-muted">
-            {formatMoney(wallet.reserved, wallet.currency)} reserved for sessions in progress
-          </p>
+          <p className="mt-1 text-xs text-muted">{formatMoney(wallet.reserved)} reserved for sessions in progress</p>
           {low && (
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-2.5 py-1 text-xs font-medium text-danger">
               <TriangleAlert className="size-3.5" aria-hidden="true" />
-              Below your {formatMoney(wallet.lowBalanceAlert, wallet.currency)} alert level
+              Below your {formatMoney(wallet.lowBalanceAlert)} alert level
             </p>
           )}
         </div>

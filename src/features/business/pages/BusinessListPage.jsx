@@ -32,6 +32,7 @@ import { useBusinessCases } from "../stores/useBusinessStore";
 import { getBusinessAccess } from "../utils/access";
 import { openItems } from "../utils/kyb";
 import { TabIndicator } from "../../../components/motion/TabIndicator";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const ALL = { value: "all", label: "All", triggerLabel: "All" };
 const DEFAULT_FILTERS = { query: "", range: "all", jurisdiction: "all", workflow: "all", reviewer: "all" };
@@ -266,9 +267,9 @@ export default function BusinessListPage({ mode = "all", basePath = "/verificati
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm md:min-w-[960px]">
-              <thead className="text-xs whitespace-nowrap text-muted">
-                <tr className="border-b border-line">
+            <Table className="w-full text-left text-sm md:min-w-[960px]">
+              <THead className="text-xs whitespace-nowrap text-muted">
+                <Tr className="border-b border-line">
                   {[
                     "Business",
                     "Registration number",
@@ -279,7 +280,7 @@ export default function BusinessListPage({ mode = "all", basePath = "/verificati
                     "Assigned reviewer",
                     "Created",
                   ].map((label, index) => (
-                    <th
+                    <Th
                       key={label}
                       scope="col"
                       className={cn(
@@ -289,20 +290,20 @@ export default function BusinessListPage({ mode = "all", basePath = "/verificati
                       )}
                     >
                       {label}
-                    </th>
+                    </Th>
                   ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
+                </Tr>
+              </THead>
+              <TBody className="divide-y divide-line">
                 {rows.map((item) => {
                   const open = item.status === "open" || item.status === "information" ? openItems(item).length : 0;
                   return (
-                    <tr
+                    <Tr
                       key={item.id}
                       onClick={() => navigate(`${basePath}/${item.id}`)}
                       className="cursor-pointer transition-colors hover:bg-surface-muted/50"
                     >
-                      <td className="py-3 pr-3 pl-5">
+                      <Td className="py-3 pr-3 pl-5">
                         <Link
                           to={`${basePath}/${item.id}`}
                           onClick={(event) => event.stopPropagation()}
@@ -314,39 +315,39 @@ export default function BusinessListPage({ mode = "all", basePath = "/verificati
                           {item.id}
                           {item.ref && ` · ${item.ref}`}
                         </span>
-                      </td>
-                      <td className="hidden max-w-40 px-3 py-3 font-mono text-xs break-all text-ink-soft md:table-cell">
+                      </Td>
+                      <Td className="hidden max-w-40 px-3 py-3 font-mono text-xs break-all text-ink-soft md:table-cell">
                         {item.registrationNumber ?? <span className="font-sans text-muted">—</span>}
-                      </td>
-                      <td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
+                      </Td>
+                      <Td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
                         {getCountry(item.jurisdiction)?.name ?? <span className="text-muted">—</span>}
-                      </td>
-                      <td className="hidden min-w-40 px-3 py-3 text-ink-soft md:table-cell">
+                      </Td>
+                      <Td className="hidden min-w-40 px-3 py-3 text-ink-soft md:table-cell">
                         {kybWorkflowName(item.workflow)}
                         <span className="block text-xs text-muted">Version {item.workflowVersion}</span>
-                      </td>
-                      <td className="px-3 py-3 whitespace-nowrap">
+                      </Td>
+                      <Td className="px-3 py-3 whitespace-nowrap">
                         <KybStatusBadge status={item.status} />
-                      </td>
-                      <td
+                      </Td>
+                      <Td
                         className={cn(
                           "hidden px-3 py-3 tabular-nums md:table-cell",
                           open ? "font-semibold text-warning" : "text-muted",
                         )}
                       >
                         {item.status === "waiting" ? "—" : open || "None"}
-                      </td>
-                      <td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
+                      </Td>
+                      <Td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
                         {memberName(item.reviewer) ?? <span className="text-muted">Unassigned</span>}
-                      </td>
-                      <td className="hidden py-3 pr-5 pl-3 text-right whitespace-nowrap text-ink-soft md:table-cell">
+                      </Td>
+                      <Td className="hidden py-3 pr-5 pl-3 text-right whitespace-nowrap text-ink-soft md:table-cell">
                         {shortDate(item.createdAt)}
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   );
                 })}
-              </tbody>
-            </table>
+              </TBody>
+            </Table>
           </div>
         )}
         <footer className="border-t border-line px-4 py-2.5 text-sm text-muted sm:px-5">

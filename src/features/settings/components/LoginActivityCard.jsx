@@ -4,6 +4,7 @@ import { Card, CardHeader } from "../../../components/ui/Card";
 import { formatDateTime } from "../../../lib/formatters";
 import { cn } from "../../../lib/utils";
 import { DEMO_LOGIN_ACTIVITY } from "../data/settingsDemo";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const RESULT_BADGES = {
   success: { tone: "success", label: "Success" },
@@ -16,30 +17,30 @@ export function LoginActivityCard() {
     <Card>
       <CardHeader title="Login activity" description="Recent sign-in attempts on your account." />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] text-left text-sm">
-          <thead className="text-xs text-muted">
-            <tr className="border-b border-line">
-              <th scope="col" className="px-6 py-3 font-medium">
+        <Table className="w-full min-w-[560px] text-left text-sm">
+          <THead className="text-xs text-muted">
+            <Tr className="border-b border-line">
+              <Th scope="col" className="px-6 py-3 font-medium">
                 Date and time
-              </th>
-              <th scope="col" className="px-6 py-3 font-medium">
+              </Th>
+              <Th scope="col" className="px-6 py-3 font-medium">
                 Result
-              </th>
-              <th scope="col" className="px-6 py-3 font-medium">
+              </Th>
+              <Th scope="col" className="px-6 py-3 font-medium">
                 Device
-              </th>
-              <th scope="col" className="px-6 py-3 font-medium">
+              </Th>
+              <Th scope="col" className="px-6 py-3 font-medium">
                 Location
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
+              </Th>
+            </Tr>
+          </THead>
+          <TBody className="divide-y divide-line">
             {DEMO_LOGIN_ACTIVITY.map((entry) => {
               const badge = RESULT_BADGES[entry.result];
               return (
-                <tr key={entry.id} className={cn(entry.suspicious && "bg-danger-soft/50")}>
-                  <td className="px-6 py-3.5 whitespace-nowrap">{formatDateTime(entry.at)}</td>
-                  <td className="px-6 py-3.5">
+                <Tr key={entry.id} className={cn(entry.suspicious && "bg-danger-soft/50")}>
+                  <Td className="px-6 py-3.5 whitespace-nowrap">{formatDateTime(entry.at)}</Td>
+                  <Td className="px-6 py-3.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge tone={badge.tone}>{badge.label}</Badge>
                       {entry.suspicious && (
@@ -49,14 +50,14 @@ export function LoginActivityCard() {
                         </span>
                       )}
                     </div>
-                  </td>
-                  <td className="px-6 py-3.5 text-ink-soft">{entry.device}</td>
-                  <td className="px-6 py-3.5 text-ink-soft">{entry.location}</td>
-                </tr>
+                  </Td>
+                  <Td className="px-6 py-3.5 text-ink-soft">{entry.device}</Td>
+                  <Td className="px-6 py-3.5 text-ink-soft">{entry.location}</Td>
+                </Tr>
               );
             })}
-          </tbody>
-        </table>
+          </TBody>
+        </Table>
       </div>
     </Card>
   );

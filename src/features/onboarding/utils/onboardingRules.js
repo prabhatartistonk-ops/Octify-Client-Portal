@@ -11,10 +11,6 @@ export function canManageOnboarding(role) {
   return role === "Admin" || role === "Manager";
 }
 
-export function isEditable(status) {
-  return Boolean(STATUSES[status]?.editable);
-}
-
 function validateAddress(address, prefix, errors) {
   if (blank(address.line1)) errors[`${prefix}.line1`] = "Enter the street address.";
   if (blank(address.city)) errors[`${prefix}.city`] = "Enter the city.";

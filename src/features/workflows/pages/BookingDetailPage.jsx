@@ -111,7 +111,10 @@ export default function BookingDetailPage() {
           </Section>
 
           {booking.result?.kind === "ai" && (
-            <Section title="AI agent results" description="Each check from the call.">
+            <Section
+              title="AI agent results"
+              description="Live document snapshots, selfie and dynamic liveness in one call, using the document's capture rules."
+            >
               <ul className="flex flex-col gap-2.5">
                 {booking.result.steps.map((step) => (
                   <li key={step.label} className="flex items-center gap-3 text-sm">
@@ -123,6 +126,11 @@ export default function BookingDetailPage() {
                   </li>
                 ))}
               </ul>
+              {booking.result.steps.some((step) => step.status === "Incomplete") && (
+                <p className="mt-3 rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning">
+                  The call didn't finish, so it can't be approved automatically.
+                </p>
+              )}
             </Section>
           )}
 

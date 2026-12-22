@@ -1,23 +1,40 @@
-import { ModulePlaceholder } from "../../../components/ui/ModulePlaceholder";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Alert } from "../../../components/ui/Alert";
+import { PageHeader } from "../../../components/ui/PageHeader";
+import { useBillingContext } from "../hooks/useBillingContext";
+import EventsPage from "./EventsPage";
+import InvoicesPage from "./InvoicesPage";
+import PaymentsPage from "./PaymentsPage";
+import PricingPage from "./PricingPage";
+import TransactionsPage from "./TransactionsPage";
+import WalletPage from "./WalletPage";
 
-// TODO: replace the placeholder with the real Wallet & Billing screens (screen guide section 14).
+// Wallet & Billing, screen guide 12.1 to 12.6 (PR-293 to PR-322).
 export default function BillingPage() {
+  const { canManage } = useBillingContext();
   return (
-    <ModulePlaceholder
-      title="Wallet & Billing"
-      description="Prepaid wallet, top-ups, transactions, invoices and pricing."
-      guideSection="14"
-      prd="PR-293 to PR-322"
-      screens={[
-        "Wallet overview",
-        "Top-up flow",
-        "Transactions",
-        "Payments",
-        "Invoices",
-        "Plan and pricing",
-        "Usage and spending",
-        "Alerts, auto top-up and spending limits",
-      ]}
-    />
+    <>
+      <PageHeader
+        title="Wallet & Billing"
+        description="Your prepaid wallet, payments, transactions, billing events, invoices and plan."
+      />
+      {!canManage && (
+        <div className="mb-5">
+          <Alert tone="info">
+            You can view billing. Only Admins and Finance can add funds or change wallet settings.
+          </Alert>
+        </div>
+      )}
+      <Routes>
+        <Route index element={<Navigate to="wallet" replace />} />
+        <Route path="wallet" element={<WalletPage />} />
+        <Route path="payments" element={<PaymentsPage />} />
+        <Route path="transactions" element={<TransactionsPage />} />
+        <Route path="events" element={<EventsPage />} />
+        <Route path="invoices" element={<InvoicesPage />} />
+        <Route path="pricing" element={<PricingPage />} />
+        <Route path="*" element={<Navigate to="wallet" replace />} />
+      </Routes>
+    </>
   );
 }

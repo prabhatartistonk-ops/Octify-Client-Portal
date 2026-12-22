@@ -7,6 +7,7 @@ import { LoadingView } from "../components/ui/StatusViews";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useThemeStore } from "../stores/useThemeStore";
 import { NotFound } from "./NotFound";
+import { useDisplayStore } from "../stores/useDisplayStore";
 
 // Every page is its own chunk. They are all fetched while the browser is idle, so later clicks open at once.
 const loaders = [];
@@ -27,7 +28,6 @@ const RegisterPage = page(() => import("../features/auth/pages/RegisterPage"));
 const VerifyEmailPage = page(() => import("../features/auth/pages/VerifyEmailPage"));
 const VerifyPhonePage = page(() => import("../features/auth/pages/VerifyPhonePage"));
 const TwoFactorPage = page(() => import("../features/auth/pages/TwoFactorPage"));
-const SsoPage = page(() => import("../features/auth/pages/SsoPage"));
 const ForgotPasswordPage = page(() => import("../features/auth/pages/ForgotPasswordPage"));
 const ResetPasswordPage = page(() => import("../features/auth/pages/ResetPasswordPage"));
 const AcceptInvitePage = page(() => import("../features/auth/pages/AcceptInvitePage"));
@@ -37,6 +37,7 @@ const DashboardPage = page(() => import("../features/dashboard/pages/DashboardPa
 const VerificationsPage = page(() => import("../features/verifications/pages/VerificationsPage"));
 const ReviewPage = page(() => import("../features/review/pages/ReviewPage"));
 const WorkflowsPage = page(() => import("../features/workflows/pages/WorkflowsPage"));
+const FraudPage = page(() => import("../features/fraud/pages/FraudPage"));
 const DevelopersPage = page(() => import("../features/developers/pages/DevelopersPage"));
 const StoragePage = page(() => import("../features/storage/pages/StoragePage"));
 const ReportsPage = page(() => import("../features/reports/pages/ReportsPage"));
@@ -56,6 +57,7 @@ const MODULE_ROUTES = [
   ["verifications/*", "verifications", VerificationsPage],
   ["review/*", "review", ReviewPage],
   ["workflows/*", "workflows", WorkflowsPage],
+  ["fraud/*", "fraud", FraudPage],
   ["developers/*", "developers", DevelopersPage],
   ["storage/*", "storage", StoragePage],
   ["reports/*", "reports", ReportsPage],
@@ -87,6 +89,10 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+  const language = useDisplayStore((state) => state.language);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   useEffect(preloadPages, []);
 
   return (
@@ -111,7 +117,6 @@ export default function App() {
               <Route path="/verify-email" element={<VerifyEmailPage />} />
               <Route path="/verify-phone" element={<VerifyPhonePage />} />
               <Route path="/two-factor" element={<TwoFactorPage />} />
-              <Route path="/sso" element={<SsoPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/invite/:token" element={<AcceptInvitePage />} />

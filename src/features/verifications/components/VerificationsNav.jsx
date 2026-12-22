@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { cn } from "../../../lib/utils";
+import { useT } from "../../../hooks/useT";
 
 const TABS = [
   { to: "/verifications", label: "Sessions", end: true },
@@ -7,6 +8,7 @@ const TABS = [
 ];
 
 export function VerificationsNav() {
+  const t = useT();
   return (
     <nav aria-label="Verifications sections" className="mb-6 flex gap-1 border-b border-line">
       {TABS.map((tab) => (
@@ -21,7 +23,7 @@ export function VerificationsNav() {
             )
           }
         >
-          {tab.label}
+          {t(tab.label)}
         </NavLink>
       ))}
     </nav>

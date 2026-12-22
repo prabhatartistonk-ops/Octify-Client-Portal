@@ -5,6 +5,7 @@ import { CardHeader } from "../../../components/ui/Card";
 import { COUNTRY_OPTIONS, WORKFLOW_OPTIONS } from "../data/dashboardDemo";
 import { RISK_TONES, STATUS_LABELS, STATUS_TONES } from "./statusTones";
 import { timeAgo } from "./timeAgo";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const labelOf = (options, value) => options.find((option) => option.value === value)?.label ?? value;
 
@@ -28,59 +29,59 @@ export function RecentSessions({ sessions }) {
         <p className="px-6 py-10 text-center text-sm text-muted">No recent sessions match these filters.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="bg-surface-muted/60 text-xs text-muted">
-              <tr className="border-b border-line">
-                <th scope="col" className="px-6 py-2.5 font-medium">
+          <Table className="w-full min-w-[720px] text-left text-sm">
+            <THead className="bg-surface-muted/60 text-xs text-muted">
+              <Tr className="border-b border-line">
+                <Th scope="col" className="px-6 py-2.5 font-medium">
                   Session
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium">
+                </Th>
+                <Th scope="col" className="px-4 py-2.5 font-medium">
                   Customer ref
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium">
+                </Th>
+                <Th scope="col" className="px-4 py-2.5 font-medium">
                   Workflow
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium">
+                </Th>
+                <Th scope="col" className="px-4 py-2.5 font-medium">
                   Country
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium">
+                </Th>
+                <Th scope="col" className="px-4 py-2.5 font-medium">
                   Status
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-medium">
+                </Th>
+                <Th scope="col" className="px-4 py-2.5 font-medium">
                   Risk
-                </th>
-                <th scope="col" className="px-6 py-2.5 text-right font-medium">
+                </Th>
+                <Th scope="col" className="px-6 py-2.5 text-right font-medium">
                   Updated
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line whitespace-nowrap">
+                </Th>
+              </Tr>
+            </THead>
+            <TBody className="divide-y divide-line whitespace-nowrap">
               {sessions.map((session) => (
-                <tr key={session.id} className="transition-colors hover:bg-surface-muted/50">
-                  <td className="px-6 py-3">
+                <Tr key={session.id} className="transition-colors hover:bg-surface-muted/50">
+                  <Td className="px-6 py-3">
                     <Link
                       to={`/verifications/users/${session.id}`}
                       className="font-mono text-xs font-medium text-brand-fg hover:underline"
                     >
                       {session.id}
                     </Link>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink-soft">{session.ref}</td>
-                  <td className="px-4 py-3 text-ink-soft">{labelOf(WORKFLOW_OPTIONS, session.workflow)}</td>
-                  <td className="px-4 py-3 text-ink-soft">{labelOf(COUNTRY_OPTIONS, session.country)}</td>
-                  <td className="px-4 py-3">
+                  </Td>
+                  <Td className="px-4 py-3 font-mono text-xs text-ink-soft">{session.ref}</Td>
+                  <Td className="px-4 py-3 text-ink-soft">{labelOf(WORKFLOW_OPTIONS, session.workflow)}</Td>
+                  <Td className="px-4 py-3 text-ink-soft">{labelOf(COUNTRY_OPTIONS, session.country)}</Td>
+                  <Td className="px-4 py-3">
                     <Badge tone={STATUS_TONES[session.status] ?? "neutral"} dot>
                       {STATUS_LABELS[session.status]}
                     </Badge>
-                  </td>
-                  <td className="px-4 py-3">
+                  </Td>
+                  <Td className="px-4 py-3">
                     <Badge tone={RISK_TONES[session.risk] ?? "neutral"}>{session.risk}</Badge>
-                  </td>
-                  <td className="px-6 py-3 text-right whitespace-nowrap text-muted">{timeAgo(session.minutesAgo)}</td>
-                </tr>
+                  </Td>
+                  <Td className="px-6 py-3 text-right whitespace-nowrap text-muted">{timeAgo(session.minutesAgo)}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </Table>
         </div>
       )}
     </section>

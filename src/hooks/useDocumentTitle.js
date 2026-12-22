@@ -11,7 +11,7 @@ const TITLES = [
   ...EXTRA_TITLES,
 ].sort((a, b) => b[0].length - a[0].length);
 
-export function getPageTitle(pathname) {
+function getPageTitle(pathname) {
   const page = TITLES.find(([path]) => pathname === path || pathname.startsWith(`${path}/`));
   return page ? `${page[1]} | ${BRAND}` : `${BRAND} Client Portal`;
 }

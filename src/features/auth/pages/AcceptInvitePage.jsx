@@ -14,7 +14,6 @@ import { DemoHints } from "../components/AuthBits";
 import { AuthLayout } from "../components/AuthLayout";
 import { AuthStatusIcon } from "../components/AuthStatusIcon";
 import { PasswordInput } from "../components/PasswordInput";
-import { PasswordStrength } from "../components/PasswordStrength";
 import { DEMO_HINTS } from "../data/authDemo";
 import { authMockService } from "../data/authMockService";
 import { useAuthStore } from "../stores/useAuthStore";
@@ -133,7 +132,6 @@ export default function AcceptInvitePage() {
             error={errors.password}
             required
           />
-          <PasswordStrength password={values.password} />
         </div>
         <Checkbox
           name="acceptTerms"

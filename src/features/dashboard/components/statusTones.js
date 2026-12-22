@@ -16,12 +16,6 @@ export const STATUS_LABELS = {
 
 export const RISK_TONES = { Low: "success", Medium: "warning", High: "danger", Unknown: "neutral" };
 
-export const OUTCOME_SERIES = [
-  { key: "approved", label: "Approved", fill: "bg-chart-2", stroke: "stroke-chart-2" },
-  { key: "review", label: "Manual review", fill: "bg-chart-3", stroke: "stroke-chart-3" },
-  { key: "rejected", label: "Rejected", fill: "bg-chart-4", stroke: "stroke-chart-4" },
-];
-
 export const STATUS_SERIES = [
   { key: "approved", label: "Approved", fill: "bg-chart-2", stroke: "stroke-chart-2" },
   { key: "review", label: "Manual review", fill: "bg-chart-3", stroke: "stroke-chart-3" },

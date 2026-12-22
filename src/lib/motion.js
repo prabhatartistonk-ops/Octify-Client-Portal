@@ -14,7 +14,7 @@ export const SPRING = {
   snappy: { type: "spring", stiffness: 420, damping: 32 },
 };
 
-export const DURATION = {
+const DURATION = {
   exit: 0.16,
   fade: 0.24,
   tab: 0.28,
@@ -22,7 +22,7 @@ export const DURATION = {
 };
 
 // Fast start, long gentle finish (ease-out-quint), for things that only fade or slide.
-export const EASE = {
+const EASE = {
   out: [0.22, 1, 0.36, 1],
   in: [0.4, 0, 1, 1],
 };
@@ -49,10 +49,24 @@ export const dropdown = (up = false) => ({
   style: { transformOrigin: up ? "bottom center" : "top center" },
 });
 
+// Sub-menus that open beside the narrow menu.
+export const flyout = {
+  initial: { opacity: 0, x: -6, scale: 0.98 },
+  animate: { opacity: 1, x: 0, scale: 1, transition: { ...SPRING.snappy, opacity: { duration: 0.14 } } },
+  exit: { opacity: 0, x: -4, transition: { duration: 0.12, ease: EASE.in } },
+  style: { transformOrigin: "left top" },
+};
+
 export const drawerLeft = {
   initial: { x: "-100%" },
   animate: { x: 0, transition: { type: "spring", stiffness: 320, damping: 34 } },
   exit: { x: "-100%", transition: { duration: 0.22, ease: EASE.in } },
+};
+
+export const drawerRight = {
+  initial: { x: "100%" },
+  animate: { x: 0, transition: { type: "spring", stiffness: 320, damping: 34 } },
+  exit: { x: "100%", transition: { duration: 0.22, ease: EASE.in } },
 };
 
 export const panelRight = {

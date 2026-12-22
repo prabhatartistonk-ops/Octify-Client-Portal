@@ -6,7 +6,6 @@ import { formatMoney } from "../../lib/formatters";
 import { cn } from "../../lib/utils";
 import { buttonClasses } from "../ui/buttonClasses";
 
-// Prepaid wallet at the foot of the menu (PR-300 to PR-310). Billing roles only.
 export function WalletCard({ onNavigate }) {
   const planId = useOnboardingStore((state) => state.agreements.plan);
   const plan = PLANS.find((item) => item.id === planId)?.title ?? "Not chosen yet";

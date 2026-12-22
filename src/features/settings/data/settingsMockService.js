@@ -16,6 +16,12 @@ export const settingsMockService = {
     return { updated: true };
   },
 
+  // A single-use reset link to the signed-in email (PR-015).
+  async sendResetLink() {
+    await wait(600);
+    return { sent: true };
+  },
+
   async sendTwoFactorEmailCode() {
     await wait(400);
     return { sent: true };

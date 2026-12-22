@@ -5,10 +5,6 @@ import { dropdown } from "../../lib/motion";
 import { cn } from "../../lib/utils";
 import { AnimatedPopover } from "../motion/Animated";
 
-/*
-  "More actions" menu for a row or a page header. items: { label, icon, onSelect, danger, hidden }.
-  Closes on Esc, outside click or after a choice. Arrow keys move between items.
-*/
 export function ActionMenu({ items, label = "More actions", align = "right", trigger }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);

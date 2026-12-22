@@ -12,7 +12,7 @@ import {
   DEPENDENT_STEPS,
   REASON_CATEGORIES,
   RESUBMIT_EXPIRY,
-  RESUBMIT_STEPS, 
+  RESUBMIT_STEPS,
   WORKFLOW_ATTEMPTS,
   toOptions,
 } from "../data/reviewConfig";
@@ -60,7 +60,7 @@ function ReasonFields({ kind, values, errors, onChange, explanationLabel = "Expl
         label={explanationLabel}
         name="explanation"
         rows={3}
-        maxLength={500} 
+        maxLength={500}
         value={values.explanation}
         onChange={(event) => onChange({ explanation: event.target.value })}
         error={errors.explanation}

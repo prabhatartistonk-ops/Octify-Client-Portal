@@ -45,6 +45,7 @@ import { getBusinessAccess } from "../utils/access";
 import { areaResults, openItems, partyOf } from "../utils/kyb";
 import { TabIndicator } from "../../../components/motion/TabIndicator";
 import { AnimatedTabPanel } from "../../../components/motion/Animated";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const TABS = [
   { id: "summary", label: "Summary" },
@@ -362,36 +363,36 @@ export default function BusinessCasePage({
                   description="What was submitted, compared with the evidence."
                 />
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-left text-sm">
-                    <thead className="text-xs text-muted">
-                      <tr className="border-b border-line">
-                        <th scope="col" className="px-6 py-2.5 font-medium">
+                  <Table className="w-full min-w-[640px] text-left text-sm">
+                    <THead className="text-xs text-muted">
+                      <Tr className="border-b border-line">
+                        <Th scope="col" className="px-6 py-2.5 font-medium">
                           Field
-                        </th>
-                        <th scope="col" className="px-3 py-2.5 font-medium">
+                        </Th>
+                        <Th scope="col" className="px-3 py-2.5 font-medium">
                           Submitted
-                        </th>
-                        <th scope="col" className="px-3 py-2.5 font-medium">
+                        </Th>
+                        <Th scope="col" className="px-3 py-2.5 font-medium">
                           In the evidence
-                        </th>
-                        <th scope="col" className="px-6 py-2.5 text-right font-medium">
+                        </Th>
+                        <Th scope="col" className="px-6 py-2.5 text-right font-medium">
                           Result
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-line">
+                        </Th>
+                      </Tr>
+                    </THead>
+                    <TBody className="divide-y divide-line">
                       {item.registration.map((row) => (
-                        <tr key={row.label}>
-                          <td className="px-6 py-3 text-muted">{row.label}</td>
-                          <td className="px-3 py-3 text-ink">{row.submitted}</td>
-                          <td className="px-3 py-3 text-ink">{row.evidence}</td>
-                          <td className="px-6 py-3 text-right">
+                        <Tr key={row.label}>
+                          <Td className="px-6 py-3 text-muted">{row.label}</Td>
+                          <Td className="px-3 py-3 text-ink">{row.submitted}</Td>
+                          <Td className="px-3 py-3 text-ink">{row.evidence}</Td>
+                          <Td className="px-6 py-3 text-right">
                             <KybCheckBadge result={row.result} />
-                          </td>
-                        </tr>
+                          </Td>
+                        </Tr>
                       ))}
-                    </tbody>
-                  </table>
+                    </TBody>
+                  </Table>
                 </div>
               </Card>
             )}

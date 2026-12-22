@@ -9,8 +9,10 @@ import { OtpInput } from "../../auth/components/OtpInput";
 import { AUTH_CONFIG } from "../../auth/data/authConfig";
 import { getAuthErrorMessage } from "../../auth/utils/authErrors";
 import { useAsyncAction } from "../../../hooks/useAsyncAction";
+import { DEMO_USER } from "../../../lib/demoData";
 import { DEMO_TWO_FACTOR } from "../data/settingsDemo";
 import { settingsMockService } from "../data/settingsMockService";
+import { QrCode } from "../../verifications/components/QrCode";
 
 const METHODS = [
   {
@@ -22,23 +24,7 @@ const METHODS = [
   { id: "email", icon: Mail, title: "Email code", text: "We email you a code each time you sign in." },
 ];
 
-// Placeholder QR pattern until the API returns the real setup QR code.
-function QrPlaceholder() {
-  const cells = Array.from({ length: 121 }, (_, index) => (index * 7919) % 3 === 0 || index % 11 === 0 || index < 11);
-  return (
-    <div
-      className="grid size-36 grid-cols-11 grid-rows-11 gap-0.5 rounded-xl border border-line bg-white p-2.5"
-      aria-label="QR code for your authenticator app"
-      role="img"
-    >
-      {cells.map((on, index) => (
-        <span key={index} className={on ? "bg-black" : "bg-white"} />
-      ))}
-    </div>
-  );
-}
-
-function RecoveryCodes({ codes }) {
+export function RecoveryCodes({ codes }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -156,7 +142,10 @@ export function TwoFactorSetupModal({ onClose, onEnabled }) {
         <div className="flex flex-col gap-5">
           {method === "authenticator" ? (
             <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
-              <QrPlaceholder />
+              <QrCode
+                value={`otpauth://totp/Octify:${DEMO_USER.email}?secret=${DEMO_TWO_FACTOR.secret.replace(/\s/g, "")}&issuer=Octify`}
+                label="QR code for your authenticator app"
+              />
               <div className="text-sm text-ink-soft">
                 <p>Scan this QR code with your authenticator app, or enter the key manually:</p>
                 <p className="mt-2 inline-flex items-center gap-2 rounded-lg bg-surface-muted px-3 py-1.5 font-mono text-xs text-ink">

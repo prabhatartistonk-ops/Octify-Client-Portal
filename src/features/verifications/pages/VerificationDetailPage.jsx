@@ -8,6 +8,7 @@ import {
   Download,
   Eye,
   FileText,
+  LoaderCircle,
   RefreshCw,
   ScanFace,
   ShieldCheck,
@@ -30,6 +31,7 @@ import { ReviewHistory } from "../components/ReviewHistory";
 import { CheckStatusBadge, RiskBadge, SessionStatusBadge } from "../components/StatusBadges";
 import {
   CANCELLABLE_STATUSES,
+  CHECK_ERRORS,
   DOCUMENT_TYPES,
   FINAL_STATUSES,
   SESSION_STATUSES,
@@ -42,6 +44,11 @@ import { getVerificationAccess } from "../utils/access";
 import { TabIndicator } from "../../../components/motion/TabIndicator";
 import { AnimatedTabPanel } from "../../../components/motion/Animated";
 import { workflowName } from "../../workflows/stores/useWorkflowsStore";
+import { useBrandingStore } from "../../branding/stores/useBrandingStore";
+import { SessionLink } from "../components/SessionLink";
+import { sessionLink } from "../utils/records";
+import { useT } from "../../../hooks/useT";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 function CheckCard({ check }) {
   return (
@@ -80,6 +87,11 @@ function CheckCard({ check }) {
           ) : (
             <p className="text-sm text-muted">No answers yet.</p>
           ))}
+        {check.error && (
+          <p className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+            <span className="font-semibold">{CHECK_ERRORS[check.error].label}.</span> {CHECK_ERRORS[check.error].next}
+          </p>
+        )}
         {check.note && <p className="text-xs text-muted">{check.note}</p>}
       </CardBody>
     </Card>
@@ -97,7 +109,26 @@ const TABS = [
 
 // 5.4 Verification details (PR-200), 5.5 status and timeline (PR-068 to PR-070), 5.6 cancel, 5.7 re-verify.
 
+// Splits checks the way the decision engine does (PR-190).
+function checkSummary(checks) {
+  const groups = [
+    ["passed", ["Passed"]],
+    ["need attention", ["Warning", "Manual Review Required"]],
+    ["failed", ["Failed"]],
+    ["pending", ["Not Started", "In Progress"]],
+    ["skipped", ["Skipped"]],
+    ["unavailable", ["Unavailable"]],
+    ["with errors", ["Error"]],
+  ];
+  return groups
+    .map(([label, statuses]) => [label, checks.filter((check) => statuses.includes(check.status)).length])
+    .filter(([, count]) => count)
+    .map(([label, count]) => `${count} ${label}`)
+    .join(" · ");
+}
+
 export default function VerificationDetailPage() {
+  const t = useT();
   const { id } = useParams();
   const role = useAuthStore((state) => state.user?.role);
   const access = getVerificationAccess(role);
@@ -105,6 +136,7 @@ export default function VerificationDetailPage() {
   const cancelSession = useVerificationsStore((state) => state.cancelSession);
   const record = records.find((item) => item.id === id);
   const detail = useMemo(() => (record ? buildDetail(record) : null), [record]);
+  const brandDomain = useBrandingStore((state) => state.domain);
   const [tab, setTab] = useState("overview");
   const [cancelling, setCancelling] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -202,6 +234,15 @@ export default function VerificationDetailPage() {
         </Alert>
       )}
 
+      {["pending", "inProgress", "resubmission"].includes(record.status) && (
+        <SessionLink
+          record={record}
+          url={sessionLink(record, brandDomain)}
+          customer={detail.customer}
+          canSend={access.canCreate}
+        />
+      )}
+
       <div
         role="tablist"
         aria-label="Session sections"
@@ -219,7 +260,7 @@ export default function VerificationDetailPage() {
               tab === item.id ? "text-ink" : "text-muted hover:text-ink",
             )}
           >
-            {item.label}
+            {t(item.label)}
             {tab === item.id && <TabIndicator group="session" />}
           </button>
         ))}
@@ -361,10 +402,12 @@ export default function VerificationDetailPage() {
                   <Facts
                     columns={1}
                     items={[
-                      ["Rules applied", detail.risk.rules.length ? detail.risk.rules.join(", ") : "None"],
+                      ["Score", detail.risk.score == null ? "Not enough information" : `${detail.risk.score} of 100`],
+                      ["Rule references", detail.risk.rules.length ? detail.risk.rules.join(", ") : "None"],
                       ["Confidence", detail.risk.confidence],
                     ]}
                   />
+                  <p className="text-xs text-muted">A risk score isn't a guaranteed chance of fraud.</p>
                 </CardBody>
               </Card>
 
@@ -376,14 +419,20 @@ export default function VerificationDetailPage() {
                       columns={1}
                       items={[
                         ["Decision reasons", detail.final.reasons.join("; ")],
-                        ["Rules", detail.final.ruleVersion],
+                        ["Checks", checkSummary(detail.checks)],
+                        ["Rule versions", detail.final.ruleVersion],
                         ["Workflow version", `v${record.workflowVersion}`],
                         ["Completed", record.completedAt ? formatDateTime(record.completedAt) : "—"],
                         ["Reviewed by", memberName(record.reviewedBy) ?? "Automatic decision"],
                       ]}
                     />
                   ) : (
-                    <p className="text-sm text-muted">{status.text}. The final result appears when checks finish.</p>
+                    <p role="status" className="flex items-center gap-2 text-sm text-muted">
+                      {record.status === "processing" && (
+                        <LoaderCircle className="size-4 shrink-0 animate-spin text-brand" aria-hidden="true" />
+                      )}
+                      {status.text}. The final result appears when checks finish.
+                    </p>
                   )}
                 </CardBody>
               </Card>
@@ -406,43 +455,43 @@ export default function VerificationDetailPage() {
               {detail.ocr ? (
                 access.canSeeCustomer ? (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[560px] text-left text-sm">
-                      <thead className="text-xs text-muted">
-                        <tr className="border-b border-line">
-                          <th scope="col" className="px-6 py-2.5 font-medium">
+                    <Table className="w-full min-w-[560px] text-left text-sm">
+                      <THead className="text-xs text-muted">
+                        <Tr className="border-b border-line">
+                          <Th scope="col" className="px-6 py-2.5 font-medium">
                             Field
-                          </th>
-                          <th scope="col" className="px-3 py-2.5 font-medium">
+                          </Th>
+                          <Th scope="col" className="px-3 py-2.5 font-medium">
                             Extracted value
-                          </th>
-                          <th scope="col" className="px-3 py-2.5 font-medium">
+                          </Th>
+                          <Th scope="col" className="px-3 py-2.5 font-medium">
                             Reviewer correction
-                          </th>
-                          <th scope="col" className="px-6 py-2.5 text-right font-medium">
+                          </Th>
+                          <Th scope="col" className="px-6 py-2.5 text-right font-medium">
                             Confidence
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-line">
+                          </Th>
+                        </Tr>
+                      </THead>
+                      <TBody className="divide-y divide-line">
                         {detail.ocr.fields.map((field) => (
-                          <tr key={field.label}>
-                            <td className="px-6 py-2.5 text-muted">{field.label}</td>
-                            <td className="px-3 py-2.5 text-ink">{field.value}</td>
-                            <td className="px-3 py-2.5 text-ink">
+                          <Tr key={field.label}>
+                            <Td className="px-6 py-2.5 text-muted">{field.label}</Td>
+                            <Td className="px-3 py-2.5 text-ink">{field.value}</Td>
+                            <Td className="px-3 py-2.5 text-ink">
                               {field.corrected ?? <span className="text-muted">—</span>}
-                            </td>
-                            <td
+                            </Td>
+                            <Td
                               className={cn(
                                 "px-6 py-2.5 text-right tabular-nums",
                                 field.confidence < 85 ? "text-warning" : "text-ink-soft",
                               )}
                             >
                               {field.confidence}%
-                            </td>
-                          </tr>
+                            </Td>
+                          </Tr>
                         ))}
-                      </tbody>
-                    </table>
+                      </TBody>
+                    </Table>
                   </div>
                 ) : (
                   <CardBody>

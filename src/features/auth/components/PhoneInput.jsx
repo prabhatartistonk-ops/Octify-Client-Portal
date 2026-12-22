@@ -16,7 +16,7 @@ export function PhoneInput({
 }) {
   const id = useId();
   return (
-    <Field label={label} hint={hint} error={error} required={required} id={id}>
+    <Field label={label} hint={hint} error={error} id={id}>
       <div className="flex gap-2">
         <SelectBase
           id={`${id}-code`}

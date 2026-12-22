@@ -75,3 +75,12 @@ export function newRecord({
     minutesAgo: 0,
   };
 }
+
+/*
+  The customer's link for a session. Uses the company's own verification domain once it's switched on in
+  Branding (PR-289).
+*/
+export function sessionLink(record, domain) {
+  const base = record.url ?? `https://verify.octify.example/s/${record.id.replace(/^ses_/, "")}`;
+  return domain?.status === "active" ? base.replace("verify.octify.example", domain.host) : base;
+}

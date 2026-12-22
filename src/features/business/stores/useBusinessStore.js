@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { DEMO_USER } from "../../../lib/demoData";
 import { DEMO_KYB_CASES } from "../data/businessDemo";
+import { syncAcrossTabs } from "../../../lib/crossTabSync";
 
 /*
   Business verification changes made in this browser during the UI phase: new cases and every action on a case.
@@ -35,7 +36,7 @@ export const useBusinessStore = create(
   ),
 );
 
-export function mergeCase(item, change) {
+function mergeCase(item, change) {
   if (!change) return item;
   return { ...item, ...change, history: [...item.history, ...(change.events ?? [])] };
 }
@@ -48,3 +49,5 @@ export function useBusinessCases() {
     [created, changes],
   );
 }
+
+syncAcrossTabs(useBusinessStore);

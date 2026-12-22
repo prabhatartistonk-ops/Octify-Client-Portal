@@ -4,7 +4,6 @@ import { Button } from "../../../components/ui/Button";
 import { Card, CardBody, CardFooter, CardHeader } from "../../../components/ui/Card";
 import { useAsyncAction } from "../../../hooks/useAsyncAction";
 import { PasswordInput } from "../../auth/components/PasswordInput";
-import { PasswordStrength } from "../../auth/components/PasswordStrength";
 import { AUTH_ERRORS, getAuthErrorCode } from "../../auth/utils/authErrors";
 import { hasErrors, validateNewPassword } from "../../auth/utils/validation";
 import { settingsMockService } from "../data/settingsMockService";
@@ -17,6 +16,8 @@ export function ChangePasswordCard() {
   const [errors, setErrors] = useState({});
   const [saved, setSaved] = useState(false);
   const change = useAsyncAction(settingsMockService.changePassword);
+  const reset = useAsyncAction(settingsMockService.sendResetLink);
+  const [resetSent, setResetSent] = useState(false);
 
   function setField(name, value) {
     setValues((current) => ({ ...current, [name]: value }));
@@ -43,7 +44,7 @@ export function ChangePasswordCard() {
   }
 
   const unexpectedError = change.error && getAuthErrorCode(change.error) !== AUTH_ERRORS.INVALID_CREDENTIALS;
- 
+
   return (
     <form noValidate onSubmit={handleSubmit}>
       <Card>
@@ -80,9 +81,21 @@ export function ChangePasswordCard() {
               required
             />
           </div>
-          {values.password && <PasswordStrength password={values.password} />}
         </CardBody>
-        <CardFooter>
+        <CardFooter className="flex flex-wrap items-center justify-between gap-3">
+          {resetSent ? (
+            <p className="text-xs text-success">We emailed you a single-use reset link. It works for 30 minutes.</p>
+          ) : (
+            <Button
+              type="button"
+              variant="link"
+              className="text-sm"
+              loading={reset.loading}
+              onClick={async () => setResetSent((await reset.run()).ok)}
+            >
+              Forgot your current password?
+            </Button>
+          )}
           <Button type="submit" loading={change.loading}>
             Update password
           </Button>

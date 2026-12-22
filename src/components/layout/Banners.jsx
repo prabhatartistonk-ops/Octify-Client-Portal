@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { CircleAlert, Info, TriangleAlert } from "lucide-react";
+import { CircleAlert, Globe, Info, TriangleAlert, Wifi, WifiOff, X } from "lucide-react";
 import { useOnboardingStatus } from "../../features/onboarding/stores/useOnboardingStore";
 import { cn } from "../../lib/utils";
+import { useT } from "../../hooks/useT";
 
 const BANNERS = {
   "Registration Pending": {
@@ -25,10 +27,6 @@ const TONES = {
   danger: { box: "bg-danger-soft text-danger", icon: CircleAlert },
 };
 
-/*
-  Onboarding status (PR-022) shown across the portal only when the company has to act or is blocked.
-  Other statuses show on the Dashboard checklist, the sidebar company card and the Onboarding page.
-*/
 export function OnboardingBanner() {
   const status = useOnboardingStatus();
   const { pathname } = useLocation();
@@ -54,6 +52,95 @@ export function OnboardingBanner() {
         <span className="sm:hidden">View</span>
         <span className="hidden sm:inline">{banner.link}</span>
       </Link>
+    </div>
+  );
+}
+
+/*
+  Connection status (PR-419). While offline, nothing is lost: forms keep what was typed and saving is tried again
+  once the connection is back.
+*/
+export function ConnectionBanner() {
+  const t = useT();
+  const [online, setOnline] = useState(() => navigator.onLine);
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    let timer;
+    const up = () => {
+      setOnline(true);
+      setRestored(true);
+      timer = setTimeout(() => setRestored(false), 4000);
+    };
+    const down = () => {
+      clearTimeout(timer);
+      setRestored(false);
+      setOnline(false);
+    };
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
+    };
+  }, []);
+  if (online && !restored) return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "print-hide flex items-center gap-2 border-b border-line px-4 py-2 text-xs sm:px-6 sm:text-sm",
+        online ? "bg-success-soft text-success" : "bg-warning-soft text-warning",
+      )}
+    >
+      {online ? (
+        <Wifi className="size-4 shrink-0" aria-hidden="true" />
+      ) : (
+        <WifiOff className="size-4 shrink-0" aria-hidden="true" />
+      )}
+      {online
+        ? t("You're back online.")
+        : t(
+            "You're offline. What you've typed stays on this page, and saving is tried again when the connection is back.",
+          )}
+    </div>
+  );
+}
+
+// Browsers the portal is tested on (PR-408). PROPOSAL: the last two versions, until the support policy is approved.
+const SUPPORTED_BROWSERS = "Chrome, Edge, Firefox and Safari (latest two versions)";
+
+function browserSupported() {
+  if (new URLSearchParams(window.location.search).get("simulate") === "old-browser") return false;
+  return typeof CSS !== "undefined" && CSS.supports("color", "oklch(0.5 0.1 200)") && CSS.supports("selector(:has(a))");
+}
+
+// Shown on a browser that can't draw the portal properly (PR-408). Can be hidden for this visit.
+export function BrowserBanner() {
+  const [supported] = useState(browserSupported);
+  const [hidden, setHidden] = useState(false);
+  if (supported || hidden) return null;
+  return (
+    <div
+      role="status"
+      className="print-hide flex items-center gap-2 border-b border-line bg-warning-soft px-4 py-2 text-xs text-warning sm:px-6 sm:text-sm"
+    >
+      <Globe className="size-4 shrink-0" aria-hidden="true" />
+      <span className="flex-1">
+        Your browser is out of date, so some pages may not look or work right. Octify supports {SUPPORTED_BROWSERS}.{" "}
+        <Link to="/support/help/browsers" className="font-semibold underline">
+          See supported browsers
+        </Link>
+      </span>
+      <button
+        type="button"
+        aria-label="Hide this message"
+        onClick={() => setHidden(true)}
+        className="rounded p-1 hover:bg-warning/10"
+      >
+        <X className="size-4" aria-hidden="true" />
+      </button>
     </div>
   );
 }

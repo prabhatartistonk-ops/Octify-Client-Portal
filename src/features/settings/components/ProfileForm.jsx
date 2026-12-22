@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Camera, Lock } from "lucide-react";
 import { Alert } from "../../../components/ui/Alert";
 import { Button } from "../../../components/ui/Button";
 import { Card, CardBody, CardFooter, CardHeader } from "../../../components/ui/Card";
-import { Checkbox } from "../../../components/ui/Checkbox";
 import { Input } from "../../../components/ui/Input";
 import { Select } from "../../../components/ui/Select";
 import { useAsyncAction } from "../../../hooks/useAsyncAction";
-import { DEMO_PROFILE, LANGUAGE_OPTIONS, NOTIFICATION_PREFERENCES, TIME_ZONE_OPTIONS } from "../data/settingsDemo";
+import { DEMO_PROFILE, TIME_ZONE_OPTIONS } from "../data/settingsDemo";
 import { settingsMockService } from "../data/settingsMockService";
+import { languageReady, PORTAL_LANGUAGES } from "../../../lib/i18n";
+import { useDisplayStore } from "../../../stores/useDisplayStore";
 
 const AVATAR_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
@@ -25,7 +27,9 @@ function initialsOf(name) {
 
 // My profile (PR-020). Email changes need re-verification, so email is read-only here.
 export function ProfileForm() {
-  const [profile, setProfile] = useState(DEMO_PROFILE);
+  const language = useDisplayStore((state) => state.language);
+  const setDisplay = useDisplayStore((state) => state.setDisplay);
+  const [profile, setProfile] = useState(() => ({ ...DEMO_PROFILE, language }));
   const [nameError, setNameError] = useState("");
   const [avatarError, setAvatarError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -68,7 +72,10 @@ export function ProfileForm() {
       return;
     }
     const result = await save.run(profile);
-    if (result.ok) setSaved(true);
+    if (result.ok) {
+      setSaved(true);
+      setDisplay({ language: profile.language });
+    }
   }
 
   return (
@@ -155,7 +162,15 @@ export function ProfileForm() {
             <Select
               label="Preferred language"
               name="language"
-              options={LANGUAGE_OPTIONS}
+              hint={
+                languageReady(profile.language)
+                  ? "The menu and page titles change after you save. Text not translated yet stays in English."
+                  : "Not translated yet, so the portal stays in English for now. Emails and alerts use it once ready."
+              }
+              options={PORTAL_LANGUAGES.map((item) => ({
+                value: item.value,
+                label: item.ready ? `${item.native} (${item.label})` : `${item.native} (${item.label}) · coming soon`,
+              }))}
               value={profile.language}
               onChange={(language) => update({ language })}
             />
@@ -170,29 +185,17 @@ export function ProfileForm() {
             />
           </div>
 
-          <fieldset>
-            <legend className="text-sm font-semibold">Email notifications</legend>
-            <p className="mt-0.5 text-xs text-muted">Security alerts can't be turned off.</p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {NOTIFICATION_PREFERENCES.map((item) => (
-                <Checkbox
-                  key={item.id}
-                  name={`notify-${item.id}`}
-                  checked={item.mandatory || profile.notifications[item.id]}
-                  disabled={item.mandatory}
-                  onChange={(event) =>
-                    update({ notifications: { ...profile.notifications, [item.id]: event.target.checked } })
-                  }
-                  label={
-                    <>
-                      <span className="block font-medium text-ink">{item.label}</span>
-                      <span className="block text-xs text-muted">{item.description}</span>
-                    </>
-                  }
-                />
-              ))}
-            </div>
-          </fieldset>
+          <p className="text-sm text-muted">
+            Notification and display preferences are under{" "}
+            <Link to="/settings/notifications" className="font-semibold text-brand-fg hover:underline">
+              Notifications
+            </Link>{" "}
+            and{" "}
+            <Link to="/settings/display" className="font-semibold text-brand-fg hover:underline">
+              Display
+            </Link>
+            .
+          </p>
         </CardBody>
         <CardFooter>
           <Button type="submit" loading={save.loading}>

@@ -11,6 +11,7 @@ import { KYB_STATUSES } from "../data/businessConfig";
 import { workflowName as kybWorkflowName } from "../../workflows/stores/useWorkflowsStore";
 import { useBusinessCases } from "../stores/useBusinessStore";
 import { areaResults, openItems } from "../utils/kyb";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const LIMITATIONS = [
   "Results reflect the documents and details the business submitted at the time of verification.",
@@ -84,37 +85,37 @@ export default function BusinessReportPage({ basePath = "/verifications/business
 
         <section className="border-b border-line py-6">
           <h2 className="text-base font-semibold">Verification methods and results</h2>
-          <table className="mt-3 w-full text-left text-sm">
-            <thead className="text-xs text-muted">
-              <tr className="border-b border-line">
-                <th scope="col" className="py-2 pr-3 font-medium">
+          <Table className="mt-3 w-full text-left text-sm">
+            <THead className="text-xs text-muted">
+              <Tr className="border-b border-line">
+                <Th scope="col" className="py-2 pr-3 font-medium">
                   Area
-                </th>
-                <th scope="col" className="py-2 pr-3 font-medium">
+                </Th>
+                <Th scope="col" className="py-2 pr-3 font-medium">
                   Method
-                </th>
-                <th scope="col" className="py-2 font-medium">
+                </Th>
+                <Th scope="col" className="py-2 font-medium">
                   Result
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line align-top">
+                </Th>
+              </Tr>
+            </THead>
+            <TBody className="divide-y divide-line align-top">
               {areaResults(item).map((entry) => (
-                <tr key={`${entry.area}-${entry.detail ?? ""}`}>
-                  <td className="py-2.5 pr-3 font-medium">
+                <Tr key={`${entry.area}-${entry.detail ?? ""}`}>
+                  <Td className="py-2.5 pr-3 font-medium">
                     {entry.area}
                     {entry.detail && <span className="block text-xs font-normal text-muted">{entry.detail}</span>}
-                  </td>
-                  <td className="py-2.5 pr-3 text-ink-soft">
+                  </Td>
+                  <Td className="py-2.5 pr-3 text-ink-soft">
                     {entry.detail
                       ? "Identity check and authority evidence, checked separately"
                       : "Submitted details compared with supporting evidence"}
-                  </td>
-                  <td className="py-2.5">{entry.result}</td>
-                </tr>
+                  </Td>
+                  <Td className="py-2.5">{entry.result}</Td>
+                </Tr>
               ))}
-            </tbody>
-          </table>
+            </TBody>
+          </Table>
         </section>
 
         <section className="border-b border-line py-6">

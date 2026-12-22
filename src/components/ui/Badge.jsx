@@ -9,7 +9,6 @@ const TONES = {
   info: "bg-info-soft text-info",
 };
 
-// One colour per meaning everywhere: statuses, risk levels and environments use these tones.
 export function Badge({ children, tone = "neutral", dot = false, className }) {
   return (
     <span

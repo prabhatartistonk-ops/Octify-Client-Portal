@@ -150,14 +150,6 @@ export const THRESHOLDS = {
     max: 99,
     text: "Below this, the liveness check fails.",
   },
-  riskHigh: {
-    label: "High risk from score",
-    unit: "",
-    step: 1,
-    min: 50,
-    max: 95,
-    text: "Risk scores at or above this are High.",
-  },
   documentValidityDays: {
     label: "Minimum document validity",
     unit: " days",
@@ -172,7 +164,6 @@ export const DEFAULT_THRESHOLDS = {
   faceMatch: 0.8,
   ocrConfidence: 85,
   livenessConfidence: 90,
-  riskHigh: 70,
   documentValidityDays: 0,
 };
 
@@ -207,6 +198,12 @@ export const DECISION_SIGNALS = [
   { id: "ocrLow", label: "OCR confidence below threshold", options: ["review", "resubmission"], step: "ocr" },
   { id: "riskHigh", label: "Risk level High", options: ["review", "reject"], step: null },
   { id: "riskMedium", label: "Risk level Medium", options: ["approve", "review"], step: null },
+  {
+    id: "riskUnknown",
+    label: "Risk level Unknown (not enough information)",
+    options: ["review", "resubmission"],
+    step: null,
+  },
   { id: "vpn", label: "VPN or proxy detected", options: ["none", "review"], step: "device" },
   {
     id: "contactFailed",
@@ -214,9 +211,20 @@ export const DECISION_SIGNALS = [
     options: ["resubmission", "review", "reject"],
     step: null,
   },
+  { id: "uncertain", label: "Any other uncertain result", options: ["review", "resubmission"], step: null },
 ];
 
+// What happens when a service fails for technical reasons (PR-196). Never treated as an identity failure.
+export const TECHNICAL_FAILURE = {
+  retry: "Retry, then use an approved alternative provider",
+  pending: "Keep the session pending and retry later",
+  review: "Send to manual review",
+  resubmission: "Ask the customer to resubmit",
+};
+
 export const DEFAULT_DECISIONS = {
+  riskUnknown: "review",
+  uncertain: "review",
   allPassed: "approve",
   expired: "reject",
   tampering: "review",

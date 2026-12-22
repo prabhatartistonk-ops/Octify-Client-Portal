@@ -63,7 +63,7 @@ export function StatusHero({ status, submittedAt, reference, progress, action })
                 aria-valuenow={progress.done}
               >
                 <div
-                  className="h-full rounded-full bg-brand transition-all"
+                  className="h-full rounded-full bg-chart-1 transition-all"
                   style={{ width: `${(progress.done / progress.total) * 100}%` }}
                 />
               </div>

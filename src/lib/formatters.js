@@ -1,26 +1,38 @@
+import { useDisplayStore } from "../stores/useDisplayStore";
+
+// The person's regional formats from Settings > Display (PRD 62), unless a caller passes a locale.
+const display = () => useDisplayStore.getState();
+const DATE_LOCALES = { dmy: "en-GB", mdy: "en-US", iso: "sv-SE" };
+const dateLocale = () => DATE_LOCALES[display().dateFormat] ?? "en-GB";
+const dateParts = () =>
+  display().dateFormat === "iso"
+    ? { year: "numeric", month: "2-digit", day: "2-digit" }
+    : { day: "2-digit", month: "short", year: "numeric" };
+
 // Amounts are kept in the smallest currency unit (cents), as the TSAD requires.
-export function formatMoney(minorUnits, currency = "USD", locale = "en-US") {
-  return new Intl.NumberFormat(locale, { style: "currency", currency }).format(minorUnits / 100);
+export function formatMoney(minorUnits, currency = "USD", locale) {
+  const code = display().currencyDisplay === "code";
+  return new Intl.NumberFormat(locale ?? display().numberFormat, {
+    style: "currency",
+    currency,
+    currencyDisplay: code ? "code" : "symbol",
+  }).format(minorUnits / 100);
 }
 
-export function formatDate(value, locale = "en-GB") {
+export function formatDate(value, locale) {
   if (!value) return "";
-  return new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale ?? dateLocale(), dateParts()).format(new Date(value));
 }
 
-export function formatDateTime(value, locale = "en-GB") {
+export function formatDateTime(value, locale) {
   if (!value) return "";
-  return new Intl.DateTimeFormat(locale, {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale ?? dateLocale(), { ...dateParts(), hour: "2-digit", minute: "2-digit" }).format(
+    new Date(value),
+  );
 }
 
-export function formatNumber(value, locale = "en-US") {
-  return new Intl.NumberFormat(locale).format(value);
+export function formatNumber(value, locale) {
+  return new Intl.NumberFormat(locale ?? display().numberFormat).format(value);
 }
 
 // 125 -> "2:05"

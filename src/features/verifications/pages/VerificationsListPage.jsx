@@ -13,6 +13,7 @@ import {
   Globe,
   History,
   Layers,
+  FileSearch,
   Link2,
   List,
   ListChecks,
@@ -40,6 +41,8 @@ import { Avatar } from "../components/Avatar";
 import { BulkBar, BulkDialog } from "../components/BulkActions";
 import { ExportModal } from "../components/ExportModal";
 import { NewSessionModal } from "../components/NewSessionModal";
+import { TablePager } from "../../../components/ui/TablePager";
+import { usePagination } from "../../../hooks/usePagination";
 import { QuickView } from "../components/QuickView";
 import { RiskBadge, SessionStatusBadge } from "../components/StatusBadges";
 import {
@@ -55,6 +58,9 @@ import { getVerificationAccess } from "../utils/access";
 import { filterRecords } from "../utils/records";
 import { TabIndicator } from "../../../components/motion/TabIndicator";
 import { workflowName } from "../../workflows/stores/useWorkflowsStore";
+import { useListState } from "../../../hooks/useListState";
+import { ListError, ListLoading } from "../../../components/ui/ListLoading";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const VIEWS = [
   { id: "review", label: "Needs review", icon: ListChecks, statuses: ["review"] },
@@ -82,7 +88,6 @@ const DEFAULT_FILTERS = {
   workflow: "all",
   reviewer: "all",
 };
-const PAGE_SIZES = [25, 50, 100];
 const pill = "w-fit max-w-full";
 
 const shortDate = (iso) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(iso));
@@ -112,6 +117,7 @@ function Assignee({ id }) {
 
 // 5.1 Verifications list (PR-198, PR-199): status views, filters, search and a read-only quick view.
 export default function VerificationsListPage() {
+  const { loading, failed, retry } = useListState();
   const role = useAuthStore((state) => state.user?.role);
   const topbarWorkspace = useWorkspaceStore((state) => state.workspaceId);
   const access = getVerificationAccess(role);
@@ -134,8 +140,6 @@ export default function VerificationsListPage() {
   });
   const [workspaceChoice, setWorkspaceChoice] = useState(null);
   const [moreFilters, setMoreFilters] = useState(false);
-  const [pageSize, setPageSize] = useState(25);
-  const [page, setPage] = useState(1);
   const [newestFirst, setNewestFirst] = useState(true);
   const [activeId, setActiveId] = useState(null);
   const [panelId, setPanelId] = useState(null);
@@ -144,6 +148,8 @@ export default function VerificationsListPage() {
   const [bulkAction, setBulkAction] = useState(null);
 
   const workspace = workspaceChoice ?? topbarWorkspace;
+  // No records at all in this workspace (PRD 60.5), as opposed to none matching the filters.
+  const noRecords = !records.some((record) => workspace === "all" || record.workspace === workspace);
   const base = filterRecords(records, { ...filters, workspace }, access);
   const counts = Object.fromEntries(
     VIEWS.map((item) => [
@@ -155,9 +161,8 @@ export default function VerificationsListPage() {
   const rows = (current.statuses ? base.filter((record) => current.statuses.includes(record.status)) : base).sort(
     (a, b) => (newestFirst ? -1 : 1) * (new Date(a.createdAt) - new Date(b.createdAt)),
   );
-  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
-  const pageNo = Math.min(page, pages);
-  const shown = rows.slice((pageNo - 1) * pageSize, pageNo * pageSize);
+  const pager = usePagination(rows, JSON.stringify([view, filters, workspace]));
+  const { shown } = pager;
   const changed = JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS) || workspaceChoice !== null;
   const panelIndex = rows.findIndex((record) => record.id === panelId);
   const panelRecord = rows[panelIndex];
@@ -166,12 +171,10 @@ export default function VerificationsListPage() {
 
   const set = (key) => (value) => {
     setFilters((state) => ({ ...state, [key]: value }));
-    setPage(1);
   };
   const reset = () => {
     setFilters(DEFAULT_FILTERS);
     setWorkspaceChoice(null);
-    setPage(1);
   };
   const openPanel = (id) => {
     setActiveId(id);
@@ -235,10 +238,7 @@ export default function VerificationsListPage() {
             <button
               key={item.id}
               type="button"
-              onClick={() => {
-                setView(item.id);
-                setPage(1);
-              }}
+              onClick={() => setView(item.id)}
               aria-pressed={view === item.id}
               className={cn(
                 "relative isolate inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm whitespace-nowrap transition-colors",
@@ -380,10 +380,7 @@ export default function VerificationsListPage() {
                   "All workspaces",
                 )}
                 value={workspace}
-                onChange={(value) => {
-                  setWorkspaceChoice(value);
-                  setPage(1);
-                }}
+                onChange={setWorkspaceChoice}
                 className={pill}
                 menuClassName="w-56"
               />
@@ -430,7 +427,31 @@ export default function VerificationsListPage() {
               panelRecord && "lg:max-w-[46%] lg:border-r lg:border-line",
             )}
           >
-            {rows.length === 0 ? (
+            {loading ? (
+              <ListLoading label="Loading verifications" />
+            ) : failed ? (
+              <ListError what="verifications" onRetry={retry} />
+            ) : noRecords ? (
+              <div className="flex flex-col items-center gap-2 px-6 py-20 text-center">
+                <FileSearch className="size-6 text-muted" aria-hidden="true" />
+                <p className="font-semibold">No verifications in this workspace yet</p>
+                <p className="max-w-sm text-sm text-muted">
+                  Sessions show up here once a customer starts one. Create a session yourself, or publish a workflow and
+                  connect your app.
+                </p>
+                <div className="mt-2 flex flex-wrap justify-center gap-3">
+                  {access.canCreate && (
+                    <button type="button" onClick={() => setCreateOpen(true)} className={buttonClasses({ size: "sm" })}>
+                      <Plus className="size-4" aria-hidden="true" />
+                      New verification
+                    </button>
+                  )}
+                  <Link to="/workflows" className={buttonClasses({ size: "sm", variant: "outline" })}>
+                    Set up a workflow
+                  </Link>
+                </div>
+              </div>
+            ) : rows.length === 0 ? (
               <div className="flex flex-col items-center gap-2 px-6 py-20 text-center">
                 <Search className="size-6 text-muted" aria-hidden="true" />
                 <p className="font-semibold">{view === "review" && !changed ? "Done for now" : "No sessions match"}</p>
@@ -458,10 +479,10 @@ export default function VerificationsListPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className={cn("w-full text-left text-sm", !panelRecord && "md:min-w-[960px]")}>
-                  <thead className="text-xs whitespace-nowrap text-muted">
-                    <tr className="border-b border-line">
-                      <th scope="col" className="w-12 py-3 pr-2 pl-4">
+                <Table className={cn("w-full text-left text-sm", !panelRecord && "md:min-w-[960px]")}>
+                  <THead className="text-xs whitespace-nowrap text-muted">
+                    <Tr className="border-b border-line">
+                      <Th scope="col" className="w-12 py-3 pr-2 pl-4">
                         <input
                           type="checkbox"
                           aria-label="Select all on this page"
@@ -469,26 +490,26 @@ export default function VerificationsListPage() {
                           onChange={toggleAll}
                           className="size-4 accent-brand"
                         />
-                      </th>
-                      <th scope="col" className="py-3 pr-3 font-medium">
+                      </Th>
+                      <Th scope="col" className="py-3 pr-3 font-medium">
                         Person
-                      </th>
+                      </Th>
                       {panelRecord ? (
-                        <th scope="col" className="py-3 pr-4 font-medium">
+                        <Th scope="col" className="py-3 pr-4 font-medium">
                           Status
-                        </th>
+                        </Th>
                       ) : (
                         <>
-                          <th scope="col" className="hidden md:table-cell px-3 py-3 font-medium">
+                          <Th scope="col" className="hidden md:table-cell px-3 py-3 font-medium">
                             Status
-                          </th>
-                          <th scope="col" className="hidden md:table-cell px-3 py-3 font-medium">
+                          </Th>
+                          <Th scope="col" className="hidden md:table-cell px-3 py-3 font-medium">
                             Risk
-                          </th>
-                          <th scope="col" className="hidden md:table-cell px-3 py-3 font-medium">
+                          </Th>
+                          <Th scope="col" className="hidden md:table-cell px-3 py-3 font-medium">
                             Workflow
-                          </th>
-                          <th scope="col" className="hidden md:table-cell px-3 py-3 text-right font-medium">
+                          </Th>
+                          <Th scope="col" className="hidden md:table-cell px-3 py-3 text-right font-medium">
                             <button
                               type="button"
                               onClick={() => setNewestFirst((value) => !value)}
@@ -502,22 +523,22 @@ export default function VerificationsListPage() {
                               )}
                               <span className="sr-only">{newestFirst ? "newest first" : "oldest first"}</span>
                             </button>
-                          </th>
-                          <th scope="col" className="hidden md:table-cell px-3 py-3 text-right font-medium">
+                          </Th>
+                          <Th scope="col" className="hidden md:table-cell px-3 py-3 text-right font-medium">
                             Completed
-                          </th>
-                          <th scope="col" className="hidden py-3 pr-5 pl-3 font-medium md:table-cell">
+                          </Th>
+                          <Th scope="col" className="hidden py-3 pr-5 pl-3 font-medium md:table-cell">
                             Assigned reviewer
-                          </th>
+                          </Th>
                         </>
                       )}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
+                    </Tr>
+                  </THead>
+                  <TBody className="divide-y divide-line">
                     {shown.map((record) => {
                       const isActive = record.id === (panelId ?? activeId);
                       return (
-                        <tr
+                        <Tr
                           key={record.id}
                           onClick={() => openPanel(record.id)}
                           aria-selected={isActive}
@@ -526,7 +547,7 @@ export default function VerificationsListPage() {
                             isActive && "bg-surface-muted/70",
                           )}
                         >
-                          <td className="py-3 pr-2 pl-4" onClick={(event) => event.stopPropagation()}>
+                          <Td className="py-3 pr-2 pl-4" onClick={(event) => event.stopPropagation()}>
                             <input
                               type="checkbox"
                               aria-label={`Select ${record.id}`}
@@ -540,8 +561,8 @@ export default function VerificationsListPage() {
                               }
                               className="size-4 accent-brand"
                             />
-                          </td>
-                          <td className="py-3 pr-3">
+                          </Td>
+                          <Td className="py-3 pr-3">
                             <div className="flex min-w-0 items-center gap-3">
                               <Avatar
                                 name={access.canSeeCustomer ? record.customerName : null}
@@ -578,42 +599,42 @@ export default function VerificationsListPage() {
                                 )}
                               </div>
                             </div>
-                          </td>
+                          </Td>
                           {panelRecord ? (
-                            <td className="py-3 pr-4 whitespace-nowrap">
+                            <Td className="py-3 pr-4 whitespace-nowrap">
                               <SessionStatusBadge status={record.status} />
-                            </td>
+                            </Td>
                           ) : (
                             <>
-                              <td className="hidden md:table-cell px-3 py-3 whitespace-nowrap">
+                              <Td className="hidden md:table-cell px-3 py-3 whitespace-nowrap">
                                 <SessionStatusBadge status={record.status} />
-                              </td>
-                              <td className="hidden md:table-cell px-3 py-3 whitespace-nowrap">
+                              </Td>
+                              <Td className="hidden md:table-cell px-3 py-3 whitespace-nowrap">
                                 <RiskBadge level={record.risk} />
-                              </td>
-                              <td className="hidden min-w-32 px-3 py-3 text-ink-soft md:table-cell">
+                              </Td>
+                              <Td className="hidden min-w-32 px-3 py-3 text-ink-soft md:table-cell">
                                 {workflowName(record.workflow)}
-                              </td>
-                              <td className="hidden md:table-cell px-3 py-3 text-right whitespace-nowrap text-ink-soft">
+                              </Td>
+                              <Td className="hidden md:table-cell px-3 py-3 text-right whitespace-nowrap text-ink-soft">
                                 {shortDate(record.createdAt)}
-                              </td>
-                              <td className="hidden md:table-cell px-3 py-3 text-right whitespace-nowrap text-ink-soft">
+                              </Td>
+                              <Td className="hidden md:table-cell px-3 py-3 text-right whitespace-nowrap text-ink-soft">
                                 {record.completedAt ? (
                                   shortDate(record.completedAt)
                                 ) : (
                                   <span className="text-muted">—</span>
                                 )}
-                              </td>
-                              <td className="hidden py-3 pr-5 pl-3 whitespace-nowrap md:table-cell">
+                              </Td>
+                              <Td className="hidden py-3 pr-5 pl-3 whitespace-nowrap md:table-cell">
                                 <Assignee id={record.reviewer} />
-                              </td>
+                              </Td>
                             </>
                           )}
-                        </tr>
+                        </Tr>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </TBody>
+                </Table>
               </div>
             )}
           </div>
@@ -643,55 +664,11 @@ export default function VerificationsListPage() {
           )}
         </div>
 
-        <footer className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-4 py-2.5 text-sm text-muted sm:px-5">
-          <div className="inline-flex items-center gap-1 rounded-full bg-surface-muted p-1">
-            <span className="px-2 text-xs">Rows</span>
-            {PAGE_SIZES.map((size) => (
-              <button
-                key={size}
-                type="button"
-                onClick={() => {
-                  setPageSize(size);
-                  setPage(1);
-                }}
-                aria-pressed={pageSize === size}
-                className={cn(
-                  "h-7 rounded-full px-2.5 text-xs tabular-nums",
-                  pageSize === size ? "bg-surface font-semibold text-ink" : "hover:text-ink",
-                )}
-              >
-                {size}
-              </button>
-            ))}
-          </div>
-          <span>
-            {formatNumber(shown.length)} shown of {formatNumber(rows.length)} · sorted by created,{" "}
-            {newestFirst ? "newest" : "oldest"} first
-          </span>
-          {pages > 1 && (
-            <span className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setPage(pageNo - 1)}
-                disabled={pageNo === 1}
-                className="rounded-full px-2 py-1 hover:text-ink disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <span className="tabular-nums">
-                {pageNo}/{pages}
-              </span>
-              <button
-                type="button"
-                onClick={() => setPage(pageNo + 1)}
-                disabled={pageNo === pages}
-                className="rounded-full px-2 py-1 hover:text-ink disabled:opacity-40"
-              >
-                Next
-              </button>
-            </span>
-          )}
-        </footer>
+        <TablePager
+          pager={pager}
+          label="Verification pages"
+          note={`sorted by created, ${newestFirst ? "newest" : "oldest"} first`}
+        />
       </section>
 
       <AnimatePresence>

@@ -12,7 +12,6 @@ export function Textarea({ label, hint, error, required, maxLength, value = "", 
       label={label}
       hint={hint}
       error={error}
-      required={required}
       id={textareaId}
       labelAction={counter && <span className="text-xs text-muted tabular-nums">{counter}</span>}
     >

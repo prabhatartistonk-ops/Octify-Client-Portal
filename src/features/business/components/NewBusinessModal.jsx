@@ -7,7 +7,7 @@ import { buttonClasses } from "../../../components/ui/buttonClasses";
 import { Input } from "../../../components/ui/Input";
 import { Modal } from "../../../components/ui/Modal";
 import { Select } from "../../../components/ui/Select";
-import { DEMO_USER, DEMO_WALLET, workspaceName } from "../../../lib/demoData";
+import { DEMO_USER, workspaceName } from "../../../lib/demoData";
 import { formatDateTime, formatMoney } from "../../../lib/formatters";
 import { cn } from "../../../lib/utils";
 import { useWorkspaceStore } from "../../../stores/useWorkspaceStore";
@@ -16,6 +16,7 @@ import { VALIDITY_OPTIONS } from "../../verifications/data/verificationsConfig";
 import { KYB_PRICE } from "../data/businessConfig";
 import { useStartableWorkflows } from "../../workflows/stores/useWorkflowsStore";
 import { useBusinessStore } from "../stores/useBusinessStore";
+import { useWalletStore } from "../../billing/stores/useWalletStore";
 
 const wait = (ms = 700) => new Promise((resolve) => setTimeout(resolve, ms));
 const newId = () => `kyb_${Math.floor(2000 + Math.random() * 7000)}`;
@@ -36,10 +37,11 @@ export function NewBusinessModal({ previous, basePath, onClose }) {
     hours: "72",
   });
   const [error, setError] = useState("");
+  const spendableBalance = useWalletStore((state) => state.available - state.reserved);
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState(null);
   const sandbox = environment === "sandbox";
-  const insufficient = !sandbox && DEMO_WALLET.available - DEMO_WALLET.reserved < KYB_PRICE;
+  const insufficient = !sandbox && spendableBalance < KYB_PRICE;
   const workflow = workflows.find((item) => item.id === values.workflow);
 
   async function submit() {

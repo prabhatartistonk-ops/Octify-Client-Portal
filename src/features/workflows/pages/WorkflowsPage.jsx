@@ -4,7 +4,7 @@ import VideoKycPage from "./VideoKycPage";
 import WorkflowBuilderPage from "./WorkflowBuilderPage";
 import WorkflowListPage from "./WorkflowListPage";
 
-// Workflows and Video KYC, screen guide section 7 (PR-046 to PR-060, PR-453 to PR-456).
+// Workflows and Video KYC: screen guide sections 7, 8 and 9.5 to 9.6.
 export default function WorkflowsPage() {
   return (
     <Routes>

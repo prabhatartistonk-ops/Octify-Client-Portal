@@ -1,14 +1,16 @@
 import { NavLink } from "react-router-dom";
 import { TabIndicator } from "../../../components/motion/TabIndicator";
 import { cn } from "../../../lib/utils";
+import { useT } from "../../../hooks/useT";
 
 const TABS = [
   { to: "/workflows", label: "Workflows", end: true },
-  { to: "/workflows/video-kyc", label: "Video KYC" },
+  { to: "/workflows/video-kyc", label: "Video KYC bookings" },
 ];
 
 // Sections of "Workflows and Video KYC Bookings" (PRD 61.2).
 export function WorkflowNav() {
+  const t = useT();
   return (
     <nav aria-label="Workflow sections" className="mb-5 flex scrollbar-none gap-1 overflow-x-auto border-b border-line">
       {TABS.map((tab) => (
@@ -25,7 +27,7 @@ export function WorkflowNav() {
         >
           {({ isActive }) => (
             <>
-              {tab.label}
+              {t(tab.label)}
               {isActive && <TabIndicator group="workflow-sections" />}
             </>
           )}

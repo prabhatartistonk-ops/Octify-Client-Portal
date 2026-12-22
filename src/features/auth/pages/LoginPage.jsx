@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Building2 } from "lucide-react";
 import { Alert } from "../../../components/ui/Alert";
 import { Button } from "../../../components/ui/Button";
 import { Input } from "../../../components/ui/Input";
@@ -8,6 +7,7 @@ import { useAsyncAction } from "../../../hooks/useAsyncAction";
 import { AuthDivider, DemoHints, TextLink } from "../components/AuthBits";
 import { AuthLayout } from "../components/AuthLayout";
 import { PasswordInput } from "../components/PasswordInput";
+import { SignInOptions } from "../components/SignInOptions";
 import { AUTH_CONFIG } from "../data/authConfig";
 import { DEMO_HINTS } from "../data/authDemo";
 import { authMockService } from "../data/authMockService";
@@ -20,6 +20,8 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const startTwoFactor = useAuthStore((state) => state.startTwoFactor);
+  const completeSignIn = useAuthStore((state) => state.completeSignIn);
+  const [providerError, setProviderError] = useState(null);
   const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [failedAttempts, setFailedAttempts] = useState(0);
@@ -42,16 +44,27 @@ export default function LoginPage() {
     setErrors(nextErrors);
     if (nextErrors.email || nextErrors.password) return;
 
+    setProviderError(null);
     const result = await signIn.run(values);
     if (!result.ok) {
       if (getAuthErrorCode(result.error) === AUTH_ERRORS.INVALID_CREDENTIALS) setFailedAttempts((count) => count + 1);
       return;
     }
-    startTwoFactor({ email: result.data.email, methods: result.data.methods });
+    goToTwoFactor(result.data);
+  }
+
+  function goToTwoFactor({ email, methods }) {
+    startTwoFactor({ email, methods });
     navigate("/two-factor", { state: { from: location.state?.from } });
   }
 
-  const errorCode = signIn.error ? getAuthErrorCode(signIn.error) : null;
+  function finishWithPasskey({ user }) {
+    completeSignIn(user);
+    navigate(location.state?.from ?? "/dashboard", { replace: true });
+  }
+
+  const error = providerError ?? signIn.error;
+  const errorCode = error ? getAuthErrorCode(error) : null;
 
   return (
     <AuthLayout
@@ -76,9 +89,9 @@ export default function LoginPage() {
           <TextLink to="/forgot-password">reset your password</TextLink>.
         </Alert>
       ) : (
-        signIn.error && (
+        error && (
           <Alert tone="danger" className="mb-6 short:mb-4">
-            {getAuthErrorMessage(signIn.error)}
+            {getAuthErrorMessage(error)}
             {errorCode === AUTH_ERRORS.ACCOUNT_LOCKED && (
               <>
                 {" "}
@@ -89,10 +102,13 @@ export default function LoginPage() {
         )
       )}
 
-      <Button variant="outline" size="lg" fullWidth onClick={() => navigate("/sso")}>
-        <Building2 className="size-4" aria-hidden="true" />
-        Continue with SSO
-      </Button>
+      <SignInOptions
+        disabled={lockedOut || signIn.loading}
+        onStart={() => setProviderError(null)}
+        onTwoFactor={goToTwoFactor}
+        onSignedIn={finishWithPasskey}
+        onError={setProviderError}
+      />
 
       <AuthDivider />
 

@@ -10,7 +10,6 @@ import { BackLink } from "../components/AuthBits";
 import { AuthLayout } from "../components/AuthLayout";
 import { AuthStatusIcon } from "../components/AuthStatusIcon";
 import { PasswordInput } from "../components/PasswordInput";
-import { PasswordStrength } from "../components/PasswordStrength";
 import { authMockService } from "../data/authMockService";
 import { AUTH_ERRORS, getAuthErrorCode } from "../utils/authErrors";
 import { hasErrors, validateNewPassword } from "../utils/validation";
@@ -101,7 +100,6 @@ export default function ResetPasswordPage() {
             autoFocus
             required
           />
-          <PasswordStrength password={values.password} />
         </div>
         <PasswordInput
           label="Confirm new password"

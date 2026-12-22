@@ -71,6 +71,7 @@ export default function WorkflowBuilderPage() {
   const [dialog, setDialog] = useState(null);
   const [savedAt, setSavedAt] = useState(null);
   const [published, setPublished] = useState(null);
+  const [conflict, setConflict] = useState(false);
 
   const config = workflow?.draft?.config ?? workflow?.config;
   const issues = useMemo(() => (workflow ? validateWorkflow(workflow, config) : []), [workflow, config]);
@@ -106,9 +107,16 @@ export default function WorkflowBuilderPage() {
     if (tab === "details") return setDialog({ type: "details" });
     navigate(`/workflows/${workflow.id}/${tab}`, { state: step ? { step } : null });
   };
+  // Publishing never overwrites a change made elsewhere after the dialog opened (PR-422).
   const onPublish = (note) => {
+    if (dialog?.base && dialog.base !== `${workflow.version}|${workflow.updatedAt}`) {
+      setDialog(null);
+      setConflict(true);
+      return;
+    }
     publish(workflow.id, note);
     setDialog(null);
+    setConflict(false);
     setPublished(nextVersion);
   };
 
@@ -191,7 +199,10 @@ export default function WorkflowBuilderPage() {
               </Button>
             )}
             {canPublish && (
-              <Button size="sm" onClick={() => setDialog({ type: "publish" })}>
+              <Button
+                size="sm"
+                onClick={() => setDialog({ type: "publish", base: `${workflow.version}|${workflow.updatedAt}` })}
+              >
                 <Rocket className="size-4" aria-hidden="true" />
                 Publish
                 {errors.length > 0 && (
@@ -204,6 +215,12 @@ export default function WorkflowBuilderPage() {
         </div>
       </div>
 
+      {conflict && (
+        <Alert tone="warning" title="Nothing was published">
+          This workflow was changed or published somewhere else after you opened Publish. Check the latest version, then
+          publish again.
+        </Alert>
+      )}
       {published && (
         <Alert tone="success" title={`Version ${published} is live`}>
           New sessions use it now. Sessions already started finish on their own version.

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BellRing, CircleAlert, Info, TriangleAlert } from "lucide-react";
 import { CardHeader } from "../../../components/ui/Card";
@@ -11,9 +12,15 @@ const TONE = {
   info: { icon: Info, dot: "bg-info", iconBox: "bg-info-soft text-info" },
 };
 
+// The most urgent alerts come first; the rest open on request so the panel stays short.
+const FIRST = 4;
+
 export function AlertsPanel({ alerts }) {
   const role = useAuthStore((state) => state.user?.role);
+  const [showAll, setShowAll] = useState(false);
   const visible = alerts.filter((alert) => alert.module === null || canAccess(role, alert.module));
+  const listed = showAll ? visible : visible.slice(0, FIRST);
+  const hidden = visible.length - FIRST;
   return (
     <section aria-labelledby="alerts-title" className="rounded-2xl border border-line bg-surface shadow-card">
       <CardHeader
@@ -33,7 +40,7 @@ export function AlertsPanel({ alerts }) {
         </div>
       ) : (
         <ul className="divide-y divide-line">
-          {visible.map((alert) => {
+          {listed.map((alert) => {
             const tone = TONE[alert.tone];
             const Icon = tone.icon;
             return (
@@ -52,6 +59,16 @@ export function AlertsPanel({ alerts }) {
             );
           })}
         </ul>
+      )}
+      {hidden > 0 && (
+        <button
+          type="button"
+          onClick={() => setShowAll((value) => !value)}
+          aria-expanded={showAll}
+          className="w-full rounded-b-2xl border-t border-line px-5 py-3 text-left text-xs font-semibold text-brand-fg hover:bg-surface-muted/60"
+        >
+          {showAll ? "Show fewer" : `Show ${hidden} more`}
+        </button>
       )}
     </section>
   );

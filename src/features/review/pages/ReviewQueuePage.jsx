@@ -31,6 +31,7 @@ import { PRIORITIES, PRIORITY_OPTIONS } from "../data/reviewConfig";
 import { getReviewAccess } from "../utils/access";
 import { reviewInfo, waitingFor } from "../utils/queue";
 import { TabIndicator } from "../../../components/motion/TabIndicator";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const ALL = { value: "all", label: "All", triggerLabel: "All" };
 const withAll = (options, label) => [{ ...ALL, label }, ...options];
@@ -300,11 +301,11 @@ export default function ReviewQueuePage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm md:min-w-[1040px]">
-              <thead className="text-xs whitespace-nowrap text-muted">
-                <tr className="border-b border-line">
+            <Table className="w-full text-left text-sm md:min-w-[1040px]">
+              <THead className="text-xs whitespace-nowrap text-muted">
+                <Tr className="border-b border-line">
                   {access.canAssign && (
-                    <th scope="col" className="w-12 py-3 pr-2 pl-4">
+                    <Th scope="col" className="w-12 py-3 pr-2 pl-4">
                       <input
                         type="checkbox"
                         aria-label="Select all"
@@ -312,40 +313,40 @@ export default function ReviewQueuePage() {
                         onChange={toggleAll}
                         className="size-4 accent-brand"
                       />
-                    </th>
+                    </Th>
                   )}
-                  <th scope="col" className={cn("py-3 pr-3 font-medium", !access.canAssign && "pl-5")}>
+                  <Th scope="col" className={cn("py-3 pr-3 font-medium", !access.canAssign && "pl-5")}>
                     Session
-                  </th>
-                  <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                     Review reason
-                  </th>
-                  <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                     Risk
-                  </th>
-                  <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                     Priority
-                  </th>
-                  <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                     Submitted
-                  </th>
-                  <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                     Assigned reviewer
-                  </th>
-                  <th scope="col" className="hidden py-3 pr-5 pl-3 font-medium md:table-cell">
+                  </Th>
+                  <Th scope="col" className="hidden py-3 pr-5 pl-3 font-medium md:table-cell">
                     Review status
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
+                  </Th>
+                </Tr>
+              </THead>
+              <TBody className="divide-y divide-line">
                 {rows.map((item) => (
-                  <tr
+                  <Tr
                     key={item.record.id}
                     onClick={() => navigate(`/review/${item.record.id}`)}
                     className="cursor-pointer transition-colors hover:bg-surface-muted/50"
                   >
                     {access.canAssign && (
-                      <td className="py-3 pr-2 pl-4" onClick={(event) => event.stopPropagation()}>
+                      <Td className="py-3 pr-2 pl-4" onClick={(event) => event.stopPropagation()}>
                         <input
                           type="checkbox"
                           aria-label={`Select ${item.record.id}`}
@@ -359,9 +360,9 @@ export default function ReviewQueuePage() {
                           }
                           className="size-4 accent-brand"
                         />
-                      </td>
+                      </Td>
                     )}
-                    <td className={cn("py-3 pr-3", !access.canAssign && "pl-5")}>
+                    <Td className={cn("py-3 pr-3", !access.canAssign && "pl-5")}>
                       <Link
                         to={`/review/${item.record.id}`}
                         onClick={(event) => event.stopPropagation()}
@@ -377,37 +378,37 @@ export default function ReviewQueuePage() {
                         <ReviewStatusBadge status={item.status} />
                         <span className="text-xs text-muted">{item.reasons[0]}</span>
                       </span>
-                    </td>
-                    <td className="hidden max-w-72 px-3 py-3 md:table-cell">
+                    </Td>
+                    <Td className="hidden max-w-72 px-3 py-3 md:table-cell">
                       <span className="block truncate text-ink">{item.reasons[0]}</span>
                       {item.reasons.length > 1 && (
                         <span className="text-xs text-muted">+{item.reasons.length - 1} more</span>
                       )}
-                    </td>
-                    <td className="hidden px-3 py-3 whitespace-nowrap md:table-cell">
+                    </Td>
+                    <Td className="hidden px-3 py-3 whitespace-nowrap md:table-cell">
                       <RiskBadge level={item.record.risk} />
-                    </td>
-                    <td className="hidden px-3 py-3 whitespace-nowrap md:table-cell">
+                    </Td>
+                    <Td className="hidden px-3 py-3 whitespace-nowrap md:table-cell">
                       <PriorityBadge priority={item.priority} />
-                    </td>
-                    <td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
+                    </Td>
+                    <Td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
                       {waitingFor(item.submittedAt)} ago
-                    </td>
-                    <td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
+                    </Td>
+                    <Td className="hidden px-3 py-3 whitespace-nowrap text-ink-soft md:table-cell">
                       {memberName(item.record.reviewer) ?? <span className="text-muted">Unassigned</span>}
                       {item.record.escalation && (
                         <span className="block text-xs text-muted">
                           Escalated to {memberName(item.record.escalation.to)}
                         </span>
                       )}
-                    </td>
-                    <td className="hidden py-3 pr-5 pl-3 whitespace-nowrap md:table-cell">
+                    </Td>
+                    <Td className="hidden py-3 pr-5 pl-3 whitespace-nowrap md:table-cell">
                       <ReviewStatusBadge status={item.status} />
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </Table>
           </div>
         )}
 

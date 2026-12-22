@@ -6,11 +6,16 @@ import { ChangePasswordCard } from "../components/ChangePasswordCard";
 import { LoginActivityCard } from "../components/LoginActivityCard";
 import { ProfileForm } from "../components/ProfileForm";
 import { TwoFactorCard } from "../components/TwoFactorCard";
+import { DisplaySettings } from "../components/DisplaySettings";
+import { DeliveryHistory, NotificationPreferences } from "../components/NotificationPreferences";
 import { TabIndicator } from "../../../components/motion/TabIndicator";
+import { useT } from "../../../hooks/useT";
 
 const TABS = [
   { to: "/settings/profile", label: "Profile" },
   { to: "/settings/security", label: "Security" },
+  { to: "/settings/notifications", label: "Notifications" },
+  { to: "/settings/display", label: "Display" },
 ];
 
 function SecuritySettings() {
@@ -24,14 +29,17 @@ function SecuritySettings() {
   );
 }
 
-// Settings: My profile (PR-020) and Security (PR-015 to PR-018).
-// Company settings and account closure are added with the onboarding module.
+/*
+  Settings (14.7): profile (PR-020), security (PR-015 to PR-018), notification preferences (PR-333, PR-334) and
+  display formats (PRD 62, PR-411). Company information and onboarding status live in Onboarding (PR-021, PR-022).
+*/
 export default function SettingsPage() {
+  const t = useT();
   return (
     <>
       <PageHeader
         title="Settings"
-        description="Manage your profile, password, two-factor authentication and sessions."
+        description="Your profile, password, two-factor sign-in, sessions, notifications and display."
       />
       <nav
         aria-label="Settings sections"
@@ -50,7 +58,7 @@ export default function SettingsPage() {
           >
             {({ isActive }) => (
               <>
-                {tab.label}
+                {t(tab.label)}
                 {isActive && <TabIndicator group="settings" />}
               </>
             )}
@@ -62,6 +70,16 @@ export default function SettingsPage() {
           <Route index element={<Navigate to="profile" replace />} />
           <Route path="profile" element={<ProfileForm />} />
           <Route path="security" element={<SecuritySettings />} />
+          <Route
+            path="notifications"
+            element={
+              <div className="flex flex-col gap-6">
+                <NotificationPreferences />
+                <DeliveryHistory />
+              </div>
+            }
+          />
+          <Route path="display" element={<DisplaySettings />} />
           <Route path="*" element={<Navigate to="profile" replace />} />
         </Routes>
       </div>

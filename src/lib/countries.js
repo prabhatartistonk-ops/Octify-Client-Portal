@@ -3,7 +3,7 @@
   Octify's planned markets come first (PR-083), then other common countries.
   Temporary static list for the UI phase; it will come from the API later.
 */
-export const COUNTRIES = [
+const COUNTRIES = [
   { code: "IN", name: "India", dial: "+91" },
   { code: "LR", name: "Liberia", dial: "+231" },
   { code: "TZ", name: "Tanzania", dial: "+255" },

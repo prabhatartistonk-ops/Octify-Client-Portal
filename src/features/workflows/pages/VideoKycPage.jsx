@@ -8,13 +8,14 @@ import { SelectBase } from "../../../components/ui/Select";
 import { DEMO_WORKSPACES, workspaceName } from "../../../lib/demoData";
 import { cn } from "../../../lib/utils";
 import { useAuthStore } from "../../auth/stores/useAuthStore";
-import { Section, Segmented, Switch } from "../components/builder/parts";
+import { FixedRules, Section, Segmented, Switch } from "../components/builder/parts";
 import { WorkflowNav } from "../components/WorkflowNav";
 import { DEMO_AGENTS, DEMO_BOOKINGS } from "../data/videoDemo";
 import { AGENT_TYPES, BOOKING_STATUSES } from "../data/workflowsConfig";
 import { useVideoSettings, useVideoStore } from "../stores/useVideoStore";
 import { getWorkflowAccess } from "../utils/access";
 import { slotTime } from "../utils/time";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const ALL = "all";
 const DAY = 24 * 60 * 60 * 1000;
@@ -182,6 +183,28 @@ export default function VideoKycPage() {
           </Section>
         </div>
 
+        <div className="grid gap-5 lg:grid-cols-2">
+          <FixedRules
+            title="How booking works"
+            items={[
+              "Customers see only the call types you switched on, and only free times",
+              "Times show in the customer's time zone before they confirm",
+              "The time is checked again on confirmation. If it was just taken, the times refresh and no second booking is made",
+              "Two customers can never confirm the same last slot",
+              "The call itself happens in the customer verification screens, not in this portal",
+            ]}
+          />
+          <FixedRules
+            title="When customers are offered a call"
+            items={[
+              "Offered: an automated rejection that's eligible, fallback is on and an agent has a free slot. The customer chooses whether to book",
+              "Not offered: approvals, sessions waiting for review, fallback switched off or no free slot",
+              "The first session keeps its rejection and reason. The call is linked to it as a follow-up",
+              "An unfinished AI call never leads to automatic approval",
+            ]}
+          />
+        </div>
+
         {!settings.enabled && saved.enabled === false && (
           <Alert tone="warning">Video KYC is off. Booked calls still take place; customers can't book new ones.</Alert>
         )}
@@ -283,37 +306,37 @@ export default function VideoKycPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm md:min-w-[900px]">
-                <thead className="text-xs whitespace-nowrap text-muted">
-                  <tr className="border-b border-line">
-                    <th scope="col" className="py-3 pr-3 pl-5 font-medium">
+              <Table className="w-full text-left text-sm md:min-w-[900px]">
+                <THead className="text-xs whitespace-nowrap text-muted">
+                  <Tr className="border-b border-line">
+                    <Th scope="col" className="py-3 pr-3 pl-5 font-medium">
                       Booking
-                    </th>
-                    <th scope="col" className="px-3 py-3 font-medium">
+                    </Th>
+                    <Th scope="col" className="px-3 py-3 font-medium">
                       Call time
-                    </th>
-                    <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                    </Th>
+                    <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                       Session
-                    </th>
-                    <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                    </Th>
+                    <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                       Agent
-                    </th>
-                    <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
+                    </Th>
+                    <Th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">
                       Workspace
-                    </th>
-                    <th scope="col" className="py-3 pr-5 pl-3 font-medium">
+                    </Th>
+                    <Th scope="col" className="py-3 pr-5 pl-3 font-medium">
                       Status
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
+                    </Th>
+                  </Tr>
+                </THead>
+                <TBody className="divide-y divide-line">
                   {rows.map((item) => (
-                    <tr
+                    <Tr
                       key={item.id}
                       onClick={() => navigate(`/workflows/video-kyc/bookings/${item.id}`)}
                       className="cursor-pointer transition-colors hover:bg-surface-muted/50"
                     >
-                      <td className="py-3 pr-3 pl-5">
+                      <Td className="py-3 pr-3 pl-5">
                         <Link
                           to={`/workflows/video-kyc/bookings/${item.id}`}
                           onClick={(event) => event.stopPropagation()}
@@ -327,14 +350,14 @@ export default function VideoKycPage() {
                             After rejection
                           </span>
                         )}
-                      </td>
-                      <td className="px-3 py-3 whitespace-nowrap">
+                      </Td>
+                      <Td className="px-3 py-3 whitespace-nowrap">
                         <span className="text-ink">{slotTime(item.slot)}</span>
                         <span className="mt-0.5 block text-xs text-muted">
                           Customer: {slotTime(item.slot, item.customerZone)}
                         </span>
-                      </td>
-                      <td className="hidden px-3 py-3 md:table-cell">
+                      </Td>
+                      <Td className="hidden px-3 py-3 md:table-cell">
                         <Link
                           to={`/verifications/users/${item.session}`}
                           onClick={(event) => event.stopPropagation()}
@@ -342,25 +365,25 @@ export default function VideoKycPage() {
                         >
                           {item.session}
                         </Link>
-                      </td>
-                      <td className="hidden px-3 py-3 text-ink-soft md:table-cell">
+                      </Td>
+                      <Td className="hidden px-3 py-3 text-ink-soft md:table-cell">
                         {AGENT_TYPES[item.agentType]}
                         {item.agent && (
                           <span className="block text-xs text-muted">
                             {DEMO_AGENTS.find((agent) => agent.id === item.agent)?.name}
                           </span>
                         )}
-                      </td>
-                      <td className="hidden px-3 py-3 text-ink-soft md:table-cell">{workspaceName(item.workspace)}</td>
-                      <td className="py-3 pr-5 pl-3">
+                      </Td>
+                      <Td className="hidden px-3 py-3 text-ink-soft md:table-cell">{workspaceName(item.workspace)}</Td>
+                      <Td className="py-3 pr-5 pl-3">
                         <Badge tone={BOOKING_STATUSES[item.status].tone} dot>
                           {BOOKING_STATUSES[item.status].label}
                         </Badge>
-                      </td>
-                    </tr>
+                      </Td>
+                    </Tr>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </Table>
             </div>
           )}
         </section>

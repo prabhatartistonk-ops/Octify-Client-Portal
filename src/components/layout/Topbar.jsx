@@ -1,22 +1,23 @@
 import { Link } from "react-router-dom";
-import { Bell, Menu, Moon, Sun } from "lucide-react";
-import { DEMO_UNREAD_NOTIFICATIONS } from "../../lib/demoData";
+import { Bell, LayoutGrid, Menu, Moon, Rows3, Sun } from "lucide-react";
 import { useThemeStore } from "../../stores/useThemeStore";
+import { useLayoutStore } from "../../stores/useLayoutStore";
+import { useT } from "../../hooks/useT";
+import { useUnreadCount } from "../../features/notifications/hooks/useNotifications";
 import { EnvironmentSwitch } from "./EnvironmentSwitch";
 import { UserMenu } from "./UserMenu";
 import { WalletChip } from "./WalletChip";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
-/*
-  Top bar. What shows depends on the screen width, so nothing overlaps:
-  - phone (< 640px): menu, workspace, notifications, avatar.
-    Environment and wallet move into the menu drawer; theme moves into the user menu.
-  - tablet (640px+): adds the environment switch and theme button.
-  - laptop (1024px+): adds the wallet balance.
-*/
 export function Topbar({ onOpenMenu }) {
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
+  const unread = useUnreadCount();
+  const listView = useLayoutStore((state) => state.listView);
+  const toggleListView = useLayoutStore((state) => state.toggleListView);
+  const t = useT();
+  const cards = listView === "cards";
+  const viewLabel = t(cards ? "Show lists as tables" : "Show lists as cards");
   const iconButton =
     "relative grid size-9 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-surface-muted hover:text-ink";
   return (
@@ -34,18 +35,24 @@ export function Topbar({ onOpenMenu }) {
 
       <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
         <WalletChip className="hidden lg:inline-flex" />
-        <Link
-          to="/notifications"
-          aria-label={`Notifications, ${DEMO_UNREAD_NOTIFICATIONS} unread`}
-          className={iconButton}
-        >
+        <Link to="/notifications" aria-label={`Notifications, ${unread} unread`} className={iconButton}>
           <Bell className="size-[18px]" />
-          {DEMO_UNREAD_NOTIFICATIONS > 0 && (
+          {unread > 0 && (
             <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] leading-4 font-semibold text-white ring-2 ring-background">
-              {DEMO_UNREAD_NOTIFICATIONS}
+              {unread}
             </span>
           )}
         </Link>
+        <button
+          type="button"
+          onClick={toggleListView}
+          aria-pressed={cards}
+          aria-label={viewLabel}
+          title={viewLabel}
+          className={iconButton}
+        >
+          {cards ? <Rows3 className="size-[18px]" /> : <LayoutGrid className="size-[18px]" />}
+        </button>
         <button
           onClick={toggleTheme}
           aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}

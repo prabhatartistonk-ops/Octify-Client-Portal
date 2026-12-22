@@ -13,6 +13,7 @@ import { buildDetail } from "../data/verificationsDemo";
 import { useRecords } from "../hooks/useRecords";
 import { getVerificationAccess } from "../utils/access";
 import { workflowName } from "../../workflows/stores/useWorkflowsStore";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const LIMITATIONS = [
   "Results reflect the documents and captures provided at the time of verification.",
@@ -90,44 +91,44 @@ export default function VerificationReportPage() {
 
         <section className="border-b border-line py-6">
           <h2 className="text-base font-semibold">Verification methods and results</h2>
-          <table className="mt-3 w-full text-left text-sm">
-            <thead className="text-xs text-muted">
-              <tr className="border-b border-line">
-                <th scope="col" className="py-2 pr-3 font-medium">
+          <Table className="mt-3 w-full text-left text-sm">
+            <THead className="text-xs text-muted">
+              <Tr className="border-b border-line">
+                <Th scope="col" className="py-2 pr-3 font-medium">
                   Check
-                </th>
-                <th scope="col" className="py-2 pr-3 font-medium">
+                </Th>
+                <Th scope="col" className="py-2 pr-3 font-medium">
                   Method
-                </th>
-                <th scope="col" className="py-2 pr-3 font-medium">
+                </Th>
+                <Th scope="col" className="py-2 pr-3 font-medium">
                   Result
-                </th>
-                <th scope="col" className="py-2 font-medium">
+                </Th>
+                <Th scope="col" className="py-2 font-medium">
                   Details
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line align-top">
+                </Th>
+              </Tr>
+            </THead>
+            <TBody className="divide-y divide-line align-top">
               {detail.checks.map((check) => (
-                <tr key={check.key}>
-                  <td className="py-2.5 pr-3 font-medium">{check.title}</td>
-                  <td className="py-2.5 pr-3 text-ink-soft">
+                <Tr key={check.key}>
+                  <Td className="py-2.5 pr-3 font-medium">{check.title}</Td>
+                  <Td className="py-2.5 pr-3 text-ink-soft">
                     {check.rows?.find(([label]) => label === "Method")?.[1] ?? "Automated check"}
-                  </td>
-                  <td className="py-2.5 pr-3">{check.status}</td>
-                  <td className="py-2.5 text-ink-soft">{check.summary}</td>
-                </tr>
+                  </Td>
+                  <Td className="py-2.5 pr-3">{check.status}</Td>
+                  <Td className="py-2.5 text-ink-soft">{check.summary}</Td>
+                </Tr>
               ))}
               {detail.government && (
-                <tr>
-                  <td className="py-2.5 pr-3 font-medium">Government database</td>
-                  <td className="py-2.5 pr-3 text-ink-soft">{detail.government.method}</td>
-                  <td className="py-2.5 pr-3">{detail.government.status}</td>
-                  <td className="py-2.5 text-ink-soft">Matched: {detail.government.matched.join(", ")}</td>
-                </tr>
+                <Tr>
+                  <Td className="py-2.5 pr-3 font-medium">Government database</Td>
+                  <Td className="py-2.5 pr-3 text-ink-soft">{detail.government.method}</Td>
+                  <Td className="py-2.5 pr-3">{detail.government.status}</Td>
+                  <Td className="py-2.5 text-ink-soft">Matched: {detail.government.matched.join(", ")}</Td>
+                </Tr>
               )}
-            </tbody>
-          </table>
+            </TBody>
+          </Table>
         </section>
 
         <section className="border-b border-line py-6">

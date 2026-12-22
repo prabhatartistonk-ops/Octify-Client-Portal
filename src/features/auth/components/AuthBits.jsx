@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
-// "or" separator between the password form and SSO.
+// "or" separator between the sign-in options and the password form.
 export function AuthDivider({ label = "or" }) {
   return (
     <div className="my-6 flex items-center short:my-4 gap-4 text-sm text-muted">

@@ -82,6 +82,7 @@ export const DEMO_BOOKINGS = [
     events: [
       { at: at(-15), text: "Customer joined" },
       { at: at(-14.9), text: "Connection dropped during the liveness check" },
+      { at: at(-14.88), text: "The customer was shown how to rejoin and resume" },
       { at: at(-14.85), text: "Customer didn't rejoin within 10 minutes" },
     ],
     result: {
@@ -127,7 +128,11 @@ export const DEMO_BOOKINGS = [
     fallbackFrom: null,
     joining: "The customer gets a join link by email 15 minutes before. Ritika joins from the agent console.",
     events: [
-      { at: at(-1), text: "Booked by the customer" },
+      {
+        at: at(-1.05),
+        text: "The first time chosen was taken by another customer. Times refreshed; no booking was made",
+      },
+      { at: at(-1), text: "Booked by the customer for the next free time" },
       { at: at(-0.5), text: "Reminder scheduled for 15 minutes before the call" },
     ],
     result: null,

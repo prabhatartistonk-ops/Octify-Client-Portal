@@ -15,34 +15,35 @@ import { SelectBase } from "../../../components/ui/Select";
 import { Skeleton } from "../../../components/ui/Skeleton";
 import { ErrorBox } from "../../../components/ui/StatusViews";
 import { useResource } from "../../../hooks/useResource";
-import { DEMO_WALLET, DEMO_WORKSPACES } from "../../../lib/demoData";
+import { DEMO_WORKSPACES } from "../../../lib/demoData";
+import { useWalletStore } from "../../billing/stores/useWalletStore";
 import { formatDuration, formatNumber } from "../../../lib/formatters";
 import { canAccess } from "../../../lib/permissions";
 import { cn } from "../../../lib/utils";
 import { useWorkspaceStore } from "../../../stores/useWorkspaceStore";
 import { useAuthStore } from "../../auth/stores/useAuthStore";
 import { AlertsPanel } from "../components/AlertsPanel";
-import { DropoffFunnel } from "../components/DropoffFunnel";
+import { FunnelBars } from "../../../components/charts/FunnelBars";
 import { EmptyDashboard } from "../components/EmptyDashboard";
-import { KpiTile } from "../components/KpiTile";
+import { KpiTile } from "../../../components/charts/KpiTile";
 import { QuickActions } from "../components/QuickActions";
-import { RankedBars } from "../components/RankedBars";
+import { RankedBars } from "../../../components/charts/RankedBars";
+import { useRecentNotifications } from "../../notifications/hooks/useNotifications";
 import { RecentNotifications } from "../components/RecentNotifications";
 import { RecentSessions } from "../components/RecentSessions";
 import { RiskOverview } from "../components/RiskOverview";
 import { SetupChecklist } from "../components/SetupChecklist";
 import { StatusDonut } from "../components/StatusDonut";
 import { StatusStrip } from "../components/StatusStrip";
-import { TrendChart } from "../components/TrendChart";
+import { TrendChart } from "../../../components/charts/TrendChart";
 import { WalletSpending } from "../components/WalletSpending";
 import {
   ALL,
   COMPARE_OPTIONS,
   COUNTRY_OPTIONS,
   DEFAULT_FILTERS,
-  DEMO_ALERTS,
+  buildAlerts,
   DEMO_CHECKLIST,
-  DEMO_NOTIFICATIONS,
   DEMO_RECENT_SESSIONS,
   RANGE_OPTIONS,
   SERVICE_OPTIONS,
@@ -91,6 +92,12 @@ function KpiSkeletons() {
 export default function DashboardPage() {
   const user = useAuthStore((state) => state.user);
   const role = user?.role;
+  const available = useWalletStore((state) => state.available);
+  const reserved = useWalletStore((state) => state.reserved);
+  const lowBalanceAlert = useWalletStore((state) => state.settings.lowBalanceAlert);
+  const wallet = { available, reserved, lowBalanceAlert };
+  const alerts = buildAlerts(wallet);
+  const recentNotifications = useRecentNotifications();
   const topbarWorkspace = useWorkspaceStore((state) => state.workspaceId);
 
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
@@ -254,8 +261,8 @@ export default function DashboardPage() {
           <EmptyDashboard role={role} workspaceName={workspaceName} />
           <div className="grid gap-6 lg:grid-cols-3">
             <QuickActions />
-            <AlertsPanel alerts={DEMO_ALERTS} />
-            <RecentNotifications notifications={DEMO_NOTIFICATIONS} />
+            <AlertsPanel alerts={alerts} />
+            <RecentNotifications notifications={recentNotifications} />
           </div>
         </>
       ) : (
@@ -320,7 +327,7 @@ export default function DashboardPage() {
           )}
 
           <div className="grid gap-6 lg:grid-cols-3">
-            <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+            <div className="flex min-w-0 flex-col gap-6 lg:col-span-2 lg:[&>:last-child]:flex-1">
               <div className="grid gap-6 xl:grid-cols-2">
                 <Panel title="Status distribution" description="Every session in the period.">
                   {!ready ? (
@@ -337,7 +344,7 @@ export default function DashboardPage() {
                   ) : data.current.started === 0 ? (
                     <ChartEmpty />
                   ) : (
-                    <DropoffFunnel steps={data.dropoff} />
+                    <FunnelBars steps={data.dropoff} />
                   )}
                 </Panel>
               </div>
@@ -350,7 +357,7 @@ export default function DashboardPage() {
                     ) : data.current.total === 0 ? (
                       <ChartEmpty />
                     ) : (
-                      <RankedBars items={data.countries} />
+                      <RankedBars items={data.countries} unit="sessions" />
                     )}
                   </Panel>
                   <Panel title="By service" description="Share of started sessions that used each service.">
@@ -376,21 +383,21 @@ export default function DashboardPage() {
                   )}
                 </Panel>
               )}
+              {canAccess(role, "verifications") && <RecentSessions sessions={recentSessions} />}
             </div>
 
-            <div className="flex min-w-0 flex-col gap-6">
-              <AlertsPanel alerts={DEMO_ALERTS} />
+            <div className="flex min-w-0 flex-col gap-6 lg:[&>:last-child]:flex-1">
+              <AlertsPanel alerts={alerts} />
               <QuickActions reviewWaiting={data?.reviewQueue.waiting} />
               {canSeeWallet &&
                 (ready ? (
-                  <WalletSpending wallet={DEMO_WALLET} spending={data.spending} rangeLabel={rangeLabel} />
+                  <WalletSpending wallet={wallet} spending={data.spending} rangeLabel={rangeLabel} />
                 ) : (
                   loadingBlock("h-72 rounded-2xl")
                 ))}
-              <RecentNotifications notifications={DEMO_NOTIFICATIONS} />
+              <RecentNotifications notifications={recentNotifications} />
             </div>
           </div>
-          {canAccess(role, "verifications") && <RecentSessions sessions={recentSessions} />}
         </>
       )}
     </div>

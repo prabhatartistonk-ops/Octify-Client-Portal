@@ -3,7 +3,6 @@ import { useOnboardingStatus } from "../../features/onboarding/stores/useOnboard
 import { cn } from "../../lib/utils";
 import { useWorkspaceStore } from "../../stores/useWorkspaceStore";
 
-// Sandbox / Production switch. Production stays locked until onboarding is "Production Active" (PR-023, PR-027).
 export function EnvironmentSwitch() {
   const status = useOnboardingStatus();
   const selected = useWorkspaceStore((state) => state.environment);

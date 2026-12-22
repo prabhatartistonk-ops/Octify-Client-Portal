@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { DEMO_USER } from "../../../lib/demoData";
 import { DEMO_FULL_WORKFLOWS, DEMO_TEST_RUNS } from "../data/workflowsDemo";
+import { syncAcrossTabs } from "../../../lib/crossTabSync";
 
 const now = () => new Date().toISOString();
 const newId = () => `wf_${Math.random().toString(36).slice(2, 8)}`;
@@ -141,3 +142,5 @@ export function workflowName(id) {
 
 // Test runs of one workflow: this browser's, or the demo history until the first new run.
 export const useTestRuns = (id) => useWorkflowsStore((state) => state.testRuns[id] ?? DEMO_TEST_RUNS[id]) ?? [];
+
+syncAcrossTabs(useWorkflowsStore);

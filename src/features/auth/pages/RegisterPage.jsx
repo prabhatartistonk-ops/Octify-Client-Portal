@@ -10,7 +10,6 @@ import { COUNTRY_OPTIONS, getCountry } from "../../../lib/countries";
 import { TextLink } from "../components/AuthBits";
 import { AuthLayout } from "../components/AuthLayout";
 import { PasswordInput } from "../components/PasswordInput";
-import { PasswordStrength } from "../components/PasswordStrength";
 import { PhoneInput } from "../components/PhoneInput";
 import { authMockService } from "../data/authMockService";
 import { useAuthStore } from "../stores/useAuthStore";
@@ -161,7 +160,6 @@ export default function RegisterPage() {
             error={errors.password}
             required
           />
-          <PasswordStrength password={values.password} />
         </div>
 
         <Checkbox

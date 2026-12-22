@@ -257,7 +257,3 @@ export const isDocumentAvailable = (code, documentId) => {
   const found = marketOf(code);
   return Boolean(found?.available && documentOf(code, documentId)?.available !== false);
 };
-
-// Which accepted markets offer a step that only some markets have (PR-112).
-export const marketsWithService = (codes, service) =>
-  codes.filter((code) => marketOf(code)?.services.includes(service));

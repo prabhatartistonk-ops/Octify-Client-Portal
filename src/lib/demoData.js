@@ -230,35 +230,5 @@ export const DEMO_VERIFICATIONS = [
   },
 ];
 
-// Notification centre items (PR-331, PR-332). They point at the sessions above.
-export const DEMO_NOTIFICATIONS = [
-  {
-    id: "nt_1",
-    category: "Review assignment",
-    title: `${DEMO_VERIFICATIONS[0].id} was assigned to you`,
-    minutesAgo: 3,
-    unread: true,
-  },
-  {
-    id: "nt_2",
-    category: "Verification update",
-    title: `${DEMO_VERIFICATIONS.find((session) => session.id === "ses_8f1d77").ref} was approved`,
-    minutesAgo: 9,
-    unread: true,
-  },
-  { id: "nt_3", category: "Integration", title: "Webhook delivery failed for 3 events", minutesAgo: 41, unread: true },
-  { id: "nt_4", category: "Billing", title: "Invoice INV-2026-0112 is ready", minutesAgo: 190, unread: false },
-  {
-    id: "nt_5",
-    category: "Announcement",
-    title: "Ghana Card document checks are now live",
-    minutesAgo: 1440,
-    unread: false,
-  },
-];
-
-export const DEMO_UNREAD_NOTIFICATIONS = DEMO_NOTIFICATIONS.filter((item) => item.unread).length;
-
 export const workspaceName = (id) => DEMO_WORKSPACES.find((workspace) => workspace.id === id)?.name;
-export const workflowName = (id) => DEMO_WORKFLOWS.find((workflow) => workflow.id === id)?.name;
 export const memberName = (id) => DEMO_TEAM.find((member) => member.id === id)?.name;

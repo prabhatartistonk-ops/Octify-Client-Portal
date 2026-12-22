@@ -1,46 +1,32 @@
-const CELLS = 21;
+import { useMemo } from "react";
+import qrcode from "qrcode-generator";
 
-function isFinder(x, y) {
-  return [
-    [0, 0],
-    [CELLS - 7, 0],
-    [0, CELLS - 7],
-  ].some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7);
-}
-
-function finderCell(x, y) {
-  const fx = x >= CELLS - 7 ? CELLS - 7 : 0;
-  const fy = y >= CELLS - 7 ? CELLS - 7 : 0;
-  return Math.max(Math.abs(x - fx - 3), Math.abs(y - fy - 3)) !== 2;
-}
-
-// Same text always gives the same pattern.
-function cellsFor(value) {
-  let seed = [...value].reduce((sum, char) => (sum * 33 + char.charCodeAt(0)) >>> 0, 5);
-  const cells = [];
-  for (let y = 0; y < CELLS; y += 1) {
-    for (let x = 0; x < CELLS; x += 1) {
-      seed = (seed * 1103515245 + 12345) >>> 0;
-      if (isFinder(x, y) ? finderCell(x, y) : seed / 4294967296 < 0.48) cells.push([x, y]);
-    }
-  }
-  return cells;
-}
-
-// Placeholder QR pattern drawn from the link text, until the real QR library is added.
-export function QrCode({ value, size = 132 }) {
+/*
+  Scannable QR code for a verification link, so a customer can move from a computer to a phone (PR-066).
+  Drawn as one SVG path; the quiet zone is kept so phone cameras read it.
+*/
+export function QrCode({ value, size = 148, label = "QR code to continue on a phone" }) {
+  const { count, path } = useMemo(() => {
+    const qr = qrcode(0, "M");
+    qr.addData(value);
+    qr.make();
+    const modules = qr.getModuleCount();
+    let d = "";
+    for (let row = 0; row < modules; row += 1)
+      for (let col = 0; col < modules; col += 1) if (qr.isDark(row, col)) d += `M${col} ${row}h1v1h-1z`;
+    return { count: modules, path: d };
+  }, [value]);
   return (
     <svg
-      viewBox={`-1 -1 ${CELLS + 2} ${CELLS + 2}`}
+      viewBox={`-4 -4 ${count + 8} ${count + 8}`}
       width={size}
       height={size}
-      className="shrink-0 rounded-lg bg-white fill-black"
+      className="shrink-0 rounded-lg bg-white"
       role="img"
-      aria-label="QR code to continue on a phone"
+      aria-label={label}
+      shapeRendering="crispEdges"
     >
-      {cellsFor(value).map(([x, y]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
-      ))}
+      <path d={path} fill="#000" />
     </svg>
   );
 }

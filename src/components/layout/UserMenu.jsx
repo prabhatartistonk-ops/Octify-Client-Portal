@@ -8,10 +8,12 @@ import { AnimatedPopover } from "../motion/Animated";
 import { SelectBase } from "../ui/Select";
 import { useAuthStore } from "../../features/auth/stores/useAuthStore";
 import { useThemeStore } from "../../stores/useThemeStore";
+import { useT } from "../../hooks/useT";
 
 const ROLE_OPTIONS = ROLES.map((role) => ({ value: role, label: role }));
 
 export function UserMenu() {
+  const t = useT();
   const user = useAuthStore((state) => state.user);
   const signOut = useAuthStore((state) => state.signOut);
   const setRole = useAuthStore((state) => state.setRole);
@@ -97,7 +99,7 @@ export function UserMenu() {
               className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-muted"
             >
               <UserRound className="size-4 text-muted" aria-hidden="true" />
-              My profile
+              {t("My profile")}
             </Link>
             {/* On phones the theme button lives here, to keep the top bar short. */}
             <button
@@ -110,7 +112,7 @@ export function UserMenu() {
               ) : (
                 <Sun className="size-4 text-muted" aria-hidden="true" />
               )}
-              {theme === "light" ? "Dark mode" : "Light mode"}
+              {t(theme === "light" ? "Dark mode" : "Light mode")}
             </button>
             <button
               role="menuitem"
@@ -121,7 +123,7 @@ export function UserMenu() {
               className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-danger hover:bg-danger-soft"
             >
               <LogOut className="size-4" aria-hidden="true" />
-              Sign out
+              {t("Sign out")}
             </button>
           </AnimatedPopover>
         )}

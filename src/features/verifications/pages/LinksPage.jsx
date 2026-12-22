@@ -23,6 +23,7 @@ import { useRecords } from "../hooks/useRecords";
 import { useVerificationsStore } from "../stores/useVerificationsStore";
 import { getVerificationAccess } from "../utils/access";
 import { newRecord } from "../utils/records";
+import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTable";
 
 const STATUS_TONES = { Active: "success", Used: "neutral", Expired: "neutral" };
 const REUSABLE_VALIDITY = [
@@ -329,40 +330,40 @@ export default function LinksPage() {
           className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface 2xl:col-span-2"
         >
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="text-xs text-muted">
-                <tr className="border-b border-line">
-                  <th scope="col" className="px-5 py-3 font-medium">
+            <Table className="w-full min-w-[760px] text-left text-sm">
+              <THead className="text-xs text-muted">
+                <Tr className="border-b border-line">
+                  <Th scope="col" className="px-5 py-3 font-medium">
                     Link
-                  </th>
-                  <th scope="col" className="px-3 py-3 font-medium">
+                  </Th>
+                  <Th scope="col" className="px-3 py-3 font-medium">
                     Type
-                  </th>
-                  <th scope="col" className="px-3 py-3 font-medium">
+                  </Th>
+                  <Th scope="col" className="px-3 py-3 font-medium">
                     Workflow
-                  </th>
-                  <th scope="col" className="px-3 py-3 font-medium">
+                  </Th>
+                  <Th scope="col" className="px-3 py-3 font-medium">
                     Sessions
-                  </th>
-                  <th scope="col" className="px-3 py-3 font-medium">
+                  </Th>
+                  <Th scope="col" className="px-3 py-3 font-medium">
                     Status
-                  </th>
-                  <th scope="col" className="px-3 py-3 font-medium">
+                  </Th>
+                  <Th scope="col" className="px-3 py-3 font-medium">
                     Expires
-                  </th>
-                  <th scope="col" className="px-5 py-3 text-right font-medium">
+                  </Th>
+                  <Th scope="col" className="px-5 py-3 text-right font-medium">
                     <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line whitespace-nowrap">
+                  </Th>
+                </Tr>
+              </THead>
+              <TBody className="divide-y divide-line whitespace-nowrap">
                 {links.map((link) => (
-                  <tr key={link.id}>
-                    <td className="px-5 py-3">
+                  <Tr key={link.id}>
+                    <Td className="px-5 py-3">
                       <span className="block font-mono text-xs text-ink">{link.id}</span>
                       <span className="block text-xs text-muted">By {memberName(link.createdBy)}</span>
-                    </td>
-                    <td className="px-3 py-3 text-ink-soft">
+                    </Td>
+                    <Td className="px-3 py-3 text-ink-soft">
                       {link.type === "reusable" ? (
                         "Reusable"
                       ) : (
@@ -376,24 +377,24 @@ export default function LinksPage() {
                           </Link>
                         </>
                       )}
-                    </td>
-                    <td className="px-3 py-3 text-ink-soft">{workflowName(link.workflow)}</td>
-                    <td className="px-3 py-3 text-ink tabular-nums">{formatNumber(link.sessionsCreated)}</td>
-                    <td className="px-3 py-3">
+                    </Td>
+                    <Td className="px-3 py-3 text-ink-soft">{workflowName(link.workflow)}</Td>
+                    <Td className="px-3 py-3 text-ink tabular-nums">{formatNumber(link.sessionsCreated)}</Td>
+                    <Td className="px-3 py-3">
                       <Badge tone={STATUS_TONES[link.status]} dot>
                         {link.status}
                       </Badge>
-                    </td>
-                    <td className="px-3 py-3 text-muted">{formatDate(link.expiresAt)}</td>
-                    <td className="px-5 py-3">
+                    </Td>
+                    <Td className="px-3 py-3 text-muted">{formatDate(link.expiresAt)}</Td>
+                    <Td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-1">
                         {link.status === "Active" && <CopyButton value={link.url} />}
                       </div>
-                    </td>
-                  </tr>
+                    </Td>
+                  </Tr>
                 ))}
-              </tbody>
-            </table>
+              </TBody>
+            </Table>
           </div>
         </section>
 

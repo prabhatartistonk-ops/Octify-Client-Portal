@@ -8,7 +8,6 @@ const TONES = {
   danger: { box: "border-danger/25 bg-danger-soft text-danger", icon: CircleAlert },
 };
 
-// Inline message. Errors are announced to screen readers (role="alert").
 export function Alert({ tone = "info", title, children, action, className }) {
   const { box, icon: Icon } = TONES[tone];
   return (

@@ -1,6 +1,5 @@
 import { cn } from "../../lib/utils";
 
-// Placeholder mark until the official Octify logo files are shared.
 export function LogoMark({ className, inverted = false }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("size-7", className)} aria-hidden="true">
@@ -20,7 +19,6 @@ export function LogoMark({ className, inverted = false }) {
   );
 }
 
-// inverted: white mark for use on a brand-coloured background.
 export function Logo({ className, inverted = false }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>

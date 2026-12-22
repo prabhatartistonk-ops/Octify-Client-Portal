@@ -2,9 +2,7 @@ import { useId } from "react";
 import { cn } from "../../lib/utils";
 import { describedBy, fieldClass } from "./fieldStyles";
 
-// Label, hint and error wrapper shared by every form control.
-// labelAction: an optional link or button shown at the right of the label.
-export function Field({ label, labelAction, hint, error, required, children, id }) {
+export function Field({ label, labelAction, hint, error, children, id }) {
   return (
     <div className="flex flex-col gap-1.5">
       {(label || labelAction) && (
@@ -12,12 +10,6 @@ export function Field({ label, labelAction, hint, error, required, children, id 
           {label && (
             <label htmlFor={id} className="text-sm font-medium text-ink">
               {label}
-              {required && (
-                <span className="text-danger" aria-hidden="true">
-                  {" "}
-                  {/* * */}
-                </span>
-              )}
             </label>
           )}
           {labelAction}
@@ -54,7 +46,7 @@ export function Input({
   const autoId = useId();
   const inputId = id ?? autoId;
   return (
-    <Field label={label} labelAction={labelAction} hint={hint} error={error} required={required} id={inputId}>
+    <Field label={label} labelAction={labelAction} hint={hint} error={error} id={inputId}>
       <div className="relative">
         {startAdornment && (
           <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted">

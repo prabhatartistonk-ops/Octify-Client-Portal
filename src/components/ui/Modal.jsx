@@ -6,12 +6,6 @@ import { cn } from "../../lib/utils";
 
 const SIZES = { sm: "max-w-md", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl" };
 
-/*
-  Native <dialog>: the browser handles the focus trap, Esc and returning focus.
-  The dialog itself is a clear full-screen layer; the dimmed backdrop and the panel inside it fade and scale.
-  To animate closing, render the modal inside <AnimatePresence>: it stays on screen until the exit finishes,
-  and is inert meanwhile so nothing in it can be clicked or focused.
-*/
 export function Modal({ title, description, children, footer, onClose, size = "md" }) {
   const ref = useRef(null);
   const titleId = useId();

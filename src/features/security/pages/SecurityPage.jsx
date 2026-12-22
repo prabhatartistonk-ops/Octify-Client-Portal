@@ -1,21 +1,32 @@
-import { ModulePlaceholder } from "../../../components/ui/ModulePlaceholder";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Alert } from "../../../components/ui/Alert";
+import { PageHeader } from "../../../components/ui/PageHeader";
+import { useSecurityAccess } from "../hooks/useSecurityAccess";
+import AuditLogPage from "./AuditLogPage";
+import OverviewPage from "./OverviewPage";
+import PrivacyPage from "./PrivacyPage";
 
-// TODO: replace the placeholder with the real Security & Compliance screens (screen guide section 18).
+// Security & Compliance, screen guide 14.1 to 14.3 (PR-373 to PR-402, PR-016, PR-017, PR-019).
 export default function SecurityPage() {
+  const { canManage } = useSecurityAccess();
   return (
-    <ModulePlaceholder
-      title="Security & Compliance"
-      description="Company security settings, consent records and audit logs."
-      guideSection="18"
-      prd="PR-016 to PR-019, PR-373 to PR-402"
-      screens={[
-        "Security settings",
-        "Consent records",
-        "Audit logs",
-        "Compliance reports",
-        "Data residency",
-        "Encryption keys",
-      ]}
-    />
+    <>
+      <PageHeader
+        title="Security & Compliance"
+        description="How your data is protected, your company's sign-in rules, privacy and compliance records, and the audit log."
+      />
+      {!canManage && (
+        <div className="mb-5">
+          <Alert tone="info">You can view security settings. Only Admins can change them.</Alert>
+        </div>
+      )}
+      <Routes>
+        <Route index element={<Navigate to="overview" replace />} />
+        <Route path="overview" element={<OverviewPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="audit" element={<AuditLogPage />} />
+        <Route path="*" element={<Navigate to="overview" replace />} />
+      </Routes>
+    </>
   );
 }

@@ -3,7 +3,7 @@
   have, so pages only swap the import later (src/services/auth.service.js).
   No network calls are made here.
 */
-import { DEMO_COMPANY, DEMO_USER } from "../../../lib/demoData";
+import { DEMO_USER } from "../../../lib/demoData";
 import { AUTH_ERRORS, AuthError } from "../utils/authErrors";
 import { DEMO, DEMO_INVITATION } from "./authDemo";
 
@@ -58,11 +58,17 @@ export const authMockService = {
     return { user: { ...DEMO_USER } };
   },
 
-  async startSso(email) {
-    await wait();
-    const domain = normalise(email).split("@")[1];
-    if (domain !== DEMO.ssoDomain) throw new AuthError(AUTH_ERRORS.SSO_NOT_CONFIGURED);
-    return { provider: `${DEMO_COMPANY.name} identity provider`, user: { ...DEMO_USER } };
+  // Google, Microsoft, GitHub and Apple: the account is checked by the provider, then 2FA runs as usual.
+  async signInWithProvider() {
+    await wait(900);
+    return { requiresTwoFactor: true, email: DEMO_USER.email, methods: ["authenticator", "email"] };
+  },
+
+  // A passkey is already two factors (device + fingerprint, face or PIN), so no 2FA step follows.
+  async signInWithPasskey() {
+    if (typeof window.PublicKeyCredential === "undefined") throw new AuthError(AUTH_ERRORS.PASSKEY_UNSUPPORTED);
+    await wait(900);
+    return { user: { ...DEMO_USER } };
   },
 
   // Same response whether or not the email exists (PR-014).

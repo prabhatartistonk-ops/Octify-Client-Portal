@@ -1,9 +1,9 @@
 import { DEMO_COMPANY, DEMO_USER } from "../../../lib/demoData";
 // UI-phase demo data for onboarding. Replace with the onboarding API; keep the same shapes.
 
-export const EMPTY_ADDRESS = { line1: "", line2: "", city: "", region: "", postalCode: "", country: "" };
+const EMPTY_ADDRESS = { line1: "", line2: "", city: "", region: "", postalCode: "", country: "" };
 
-export const EMPTY_COMPANY = {
+const EMPTY_COMPANY = {
   legalName: "",
   tradingName: "",
   registrationCountry: "",
