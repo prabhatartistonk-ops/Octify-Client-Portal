@@ -50,7 +50,6 @@ export function Switch({ label, hint, checked, onChange, disabled }) {
   );
 }
 
-// Pick one of a few options. The highlight glides between them.
 export function Segmented({ label, options, value, onChange, disabled, group }) {
   return (
     <div

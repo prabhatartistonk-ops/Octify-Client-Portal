@@ -49,10 +49,7 @@ const matches = (query, values) =>
       .includes(query),
   );
 
-/*
-  Business verifications (KYB) list, PR-451, PR-452 with the record list rules of PR-198 to PR-202.
-  mode "review" is the same list inside Manual Review: only cases waiting for a decision.
-*/
+ 
 export default function BusinessListPage({ mode = "all", basePath = "/verifications/business" }) {
   const kybWorkflows = useStartableWorkflows("kyb");
   const navigate = useNavigate();
@@ -300,6 +297,7 @@ export default function BusinessListPage({ mode = "all", basePath = "/verificati
                   return (
                     <Tr
                       key={item.id}
+                      cardHref={`${basePath}/${item.id}`}
                       onClick={() => navigate(`${basePath}/${item.id}`)}
                       className="cursor-pointer transition-colors hover:bg-surface-muted/50"
                     >

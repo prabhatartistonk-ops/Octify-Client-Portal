@@ -1,24 +1,14 @@
-import { Children, Fragment, createContext, isValidElement, useContext, useId, useState } from "react";
+import { Children, Fragment, createContext, isValidElement, useContext, useState } from "react";
+import { Link } from "react-router-dom";
 import { AnimatePresence } from "motion/react";
-import { ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useLayoutStore } from "../../stores/useLayoutStore";
-import { AnimatedCollapse } from "../motion/Animated";
+import { Modal } from "./Modal";
 
-/*
-  Table parts for every list in the portal. In table view they render the plain <Table> elements with the
-  same props. In card view (the switch in the top bar) each row becomes a card: the main field as its title,
-  the first few fields underneath, and "Read more" for the rest. Column names come from the header row.
-  Pass cards={false} to <Table> for a grid that only makes sense as a table.
-*/
-
-const PREVIEW_FIELDS = 4;
-const LONG_VALUE = 18;
+const PREVIEW_FIELDS = 2;
 const CardsContext = createContext(null);
-const SectionContext = createContext("body");
 
-// Classes that style text, kept on a cell's content in card view. Layout classes (padding, widths,
-// "hidden md:table-cell") belong to the table and are dropped.
 const TEXT_CLASS = /^(font-|tabular-nums$|uppercase$|text-(?!left$|right$|center$|start$|end$))/;
 const textClasses = (className = "") =>
   className
@@ -43,6 +33,17 @@ function textOf(node, visibleOnly = false) {
 }
 
 const clean = (text) => text.replace(/\s+/g, " ").trim();
+
+// The first piece of text in a cell, such as a name without the badge and description beside it.
+function firstText(node) {
+  if (typeof node === "string" || typeof node === "number") return clean(String(node));
+  const list = Array.isArray(node) ? node : isValidElement(node) ? [node.props.children] : [];
+  for (const child of list.flat()) {
+    const text = firstText(child);
+    if (text) return text;
+  }
+  return "";
+}
 
 // A column's name: its visible text, or the screen-reader text when nothing is visible (an "Actions" column).
 const labelOf = (cell) => clean(textOf(cell, true)) || clean(textOf(cell));
@@ -92,16 +93,13 @@ export function THead({ children, ...props }) {
   return <thead {...props}>{children}</thead>;
 }
 
-function Section({ tag: Tag, name, children, ...props }) {
+export function TBody({ children, ...props }) {
   const labels = useContext(CardsContext);
-  if (labels) return <SectionContext.Provider value={name}>{children}</SectionContext.Provider>;
-  return <Tag {...props}>{children}</Tag>;
+  if (labels) return children;
+  return <tbody {...props}>{children}</tbody>;
 }
 
-export const TBody = (props) => <Section tag="tbody" name="body" {...props} />;
-export const TFoot = (props) => <Section tag="tfoot" name="foot" {...props} />;
-
-export function Tr({ children, className, ...props }) {
+export function Tr({ children, className, cardHref, ...props }) {
   const labels = useContext(CardsContext);
   if (!labels) {
     return (
@@ -111,7 +109,7 @@ export function Tr({ children, className, ...props }) {
     );
   }
   return (
-    <CardRow labels={labels} className={className} {...props}>
+    <CardRow labels={labels} className={className} cardHref={cardHref} {...props}>
       {children}
     </CardRow>
   );
@@ -127,10 +125,8 @@ function CardCell({ cell, className }) {
   );
 }
 
-function CardRow({ labels, children, className, ...props }) {
-  const section = useContext(SectionContext);
-  const [open, setOpen] = useState(false);
-  const moreId = useId();
+function CardRow({ labels, children, className, cardHref, ...props }) {
+  const [details, setDetails] = useState(false);
   const cells = flatten(children).filter(isValidElement);
 
   // A single wide cell is a message or a detail block, not a record.
@@ -146,26 +142,18 @@ function CardRow({ labels, children, className, ...props }) {
   const firstNamed = named.findIndex((item) => item.label);
   const lead = firstNamed > 0 ? named.slice(0, firstNamed) : [];
   const title = named[firstNamed] ?? named[0];
-  let rest = named.slice(Math.max(firstNamed, 0) + 1);
-  // A last column with no name, or named "Actions", holds row controls: they go in the card's corner.
+  const rest = named.slice(Math.max(firstNamed, 0) + 1);
   const lastLabel = rest[rest.length - 1]?.label.toLowerCase();
   const actions = rest.length && (!lastLabel || lastLabel === "actions" || lastLabel === "action") ? rest.pop() : null;
   const preview = rest.slice(0, PREVIEW_FIELDS);
-  const more = rest.slice(PREVIEW_FIELDS);
+  const hasMore = rest.length > PREVIEW_FIELDS;
+  const stop = (event) => event.stopPropagation();
 
-  // Name above value, both from the left edge, so long values wrap neatly under their name.
-  // Short values sit two to a row. A long text, or a badge too wide for half the card, takes the whole row.
   const field = ({ cell, label }, index) => (
-    <div
-      key={index}
-      className={cn(
-        "max-w-full grow basis-[calc(50%-0.5rem)]",
-        clean(textOf(cell.props.children)).length > LONG_VALUE && "basis-full",
-      )}
-    >
-      {label && <dt className="text-xs text-muted">{label}</dt>}
-      <dd className="mt-0.5 text-ink">
-        <CardCell cell={cell} />
+    <div key={index} className="min-w-0">
+      {label && <dt className="truncate text-xs text-muted">{label}</dt>}
+      <dd className="mt-0.5 min-w-0 truncate text-ink" title={clean(textOf(cell.props.children)) || undefined}>
+        <CardCell cell={cell} className="truncate [&_*]:max-w-full" />
       </dd>
     </div>
   );
@@ -175,7 +163,6 @@ function CardRow({ labels, children, className, ...props }) {
       role="listitem"
       className={cn(
         "flex min-w-0 flex-col rounded-xl border border-line bg-surface p-4 shadow-card transition-colors",
-        section === "foot" && "bg-surface-muted/60",
         className,
       )}
       {...props}
@@ -194,36 +181,56 @@ function CardRow({ labels, children, className, ...props }) {
       </div>
 
       {preview.length > 0 && (
-        <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-3 border-t border-line pt-3">{preview.map(field)}</dl>
+        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3">{preview.map(field)}</dl>
       )}
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <AnimatedCollapse id={moreId}>
-            <dl className="flex flex-wrap gap-x-4 gap-y-3 pt-3">{more.map(field)}</dl>
-          </AnimatedCollapse>
-        )}
-      </AnimatePresence>
-
-      {more.length > 0 && (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={moreId}
-          onClick={(event) => {
-            event.stopPropagation();
-            setOpen((value) => !value);
-          }}
-          onKeyDown={(event) => event.stopPropagation()}
-          className="mt-auto inline-flex items-center gap-1 self-start rounded-md pt-3 text-xs font-semibold text-brand-fg hover:underline"
-        >
-          {open ? "Show less" : `Read more (${more.length})`}
-          <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden="true" />
-        </button>
+      {cardHref ? (
+        <Link to={cardHref} onClick={stop} className={readMoreClass}>
+          Read more
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      ) : (
+        hasMore && (
+          <button
+            type="button"
+            onClick={(event) => {
+              stop(event);
+              setDetails(true);
+            }}
+            onKeyDown={stop}
+            className={readMoreClass}
+          >
+            Read more
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </button>
+        )
       )}
+
+      {/* Clicks inside the dialog must not reach the card's own click handler. */}
+      <div onClick={stop} onKeyDown={stop} className="contents">
+        <AnimatePresence>
+          {details && (
+            <Modal title={firstText(title?.cell.props.children) || "Details"} onClose={() => setDetails(false)}>
+              <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                {rest.map(({ cell, label }, index) => (
+                  <div key={index} className="min-w-0">
+                    {label && <dt className="text-xs text-muted">{label}</dt>}
+                    <dd className="mt-0.5 text-sm break-words text-ink">
+                      <CardCell cell={cell} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Modal>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
+
+const readMoreClass =
+  "mt-3 inline-flex items-center gap-1 self-start rounded-md text-xs font-semibold text-brand-fg hover:underline";
 
 export function Th({ children, ...props }) {
   const labels = useContext(CardsContext);

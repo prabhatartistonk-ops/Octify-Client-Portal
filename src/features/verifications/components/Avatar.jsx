@@ -16,6 +16,8 @@ const initialsOf = (name) =>
     .join("")
     .toUpperCase();
 
+const SIZES = { md: "size-10 text-sm", card: "size-12 text-base", lg: "size-16 text-lg" };
+
 // Customer initials with the document country. No photo: images need their own permission (PR-037).
 export function Avatar({ name, country, size = "md" }) {
   const known = name && name !== "—";
@@ -24,11 +26,7 @@ export function Avatar({ name, country, size = "md" }) {
     : "bg-surface-muted text-muted";
   return (
     <span
-      className={cn(
-        "relative inline-grid shrink-0 place-items-center rounded-full font-semibold",
-        tone,
-        size === "lg" ? "size-16 text-lg" : "size-10 text-sm",
-      )}
+      className={cn("relative inline-grid shrink-0 place-items-center rounded-full font-semibold", tone, SIZES[size])}
     >
       {known ? initialsOf(name) : <UserRound className="size-4" aria-hidden="true" />}
       {country && (

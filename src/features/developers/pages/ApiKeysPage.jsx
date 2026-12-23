@@ -183,6 +183,7 @@ export default function ApiKeysPage() {
                   return (
                     <Tr
                       key={key.id}
+                      cardHref={`/developers/keys/${key.id}`}
                       onClick={() => navigate(`/developers/keys/${key.id}`)}
                       className={`cursor-pointer transition-colors hover:bg-surface-muted/50 ${["Revoked", "Expired"].includes(status) ? "text-muted" : ""}`}
                     >

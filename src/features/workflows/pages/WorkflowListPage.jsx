@@ -268,6 +268,7 @@ export default function WorkflowListPage() {
                 {rows.map((item) => (
                   <Tr
                     key={item.id}
+                    cardHref={`/workflows/${item.id}`}
                     onClick={() => navigate(`/workflows/${item.id}`)}
                     className="cursor-pointer transition-colors hover:bg-surface-muted/50"
                   >

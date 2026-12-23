@@ -2,10 +2,6 @@ import { PAGE_SIZES } from "../../hooks/usePagination";
 import { formatNumber } from "../../lib/formatters";
 import { cn } from "../../lib/utils";
 
-/*
-  The one list footer used across the portal: rows per page, how many are shown, and Previous / Next.
-  Takes the object usePagination returns. `note` adds a short line after the count, such as the sort order.
-*/
 export function TablePager({ pager, note, label = "Pages" }) {
   const { page, pages, pageSize, total, shown, setPage, setPageSize } = pager;
   return (

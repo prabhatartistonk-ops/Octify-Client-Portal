@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
-import { Bell, LayoutGrid, Menu, Moon, Rows3, Sun } from "lucide-react";
+import { Bell, Menu, Moon, Sun } from "lucide-react";
 import { useThemeStore } from "../../stores/useThemeStore";
-import { useLayoutStore } from "../../stores/useLayoutStore";
-import { useT } from "../../hooks/useT";
+import { ListViewToggle } from "./ListViewToggle";
 import { useUnreadCount } from "../../features/notifications/hooks/useNotifications";
 import { EnvironmentSwitch } from "./EnvironmentSwitch";
 import { UserMenu } from "./UserMenu";
@@ -13,11 +12,6 @@ export function Topbar({ onOpenMenu }) {
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
   const unread = useUnreadCount();
-  const listView = useLayoutStore((state) => state.listView);
-  const toggleListView = useLayoutStore((state) => state.toggleListView);
-  const t = useT();
-  const cards = listView === "cards";
-  const viewLabel = t(cards ? "Show lists as tables" : "Show lists as cards");
   const iconButton =
     "relative grid size-9 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-surface-muted hover:text-ink";
   return (
@@ -43,16 +37,7 @@ export function Topbar({ onOpenMenu }) {
             </span>
           )}
         </Link>
-        <button
-          type="button"
-          onClick={toggleListView}
-          aria-pressed={cards}
-          aria-label={viewLabel}
-          title={viewLabel}
-          className={iconButton}
-        >
-          {cards ? <Rows3 className="size-[18px]" /> : <LayoutGrid className="size-[18px]" />}
-        </button>
+        <ListViewToggle />
         <button
           onClick={toggleTheme}
           aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}

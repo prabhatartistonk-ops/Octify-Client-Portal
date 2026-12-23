@@ -18,7 +18,7 @@ export function Badge({ children, tone = "neutral", dot = false, className }) {
         className,
       )}
     >
-      {dot && <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />}
+      {dot && <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />}
       {children}
     </span>
   );

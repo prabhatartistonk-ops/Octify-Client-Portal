@@ -57,7 +57,11 @@ export function RecentSessions({ sessions }) {
             </THead>
             <TBody className="divide-y divide-line whitespace-nowrap">
               {sessions.map((session) => (
-                <Tr key={session.id} className="transition-colors hover:bg-surface-muted/50">
+                <Tr
+                  key={session.id}
+                  cardHref={`/verifications/users/${session.id}`}
+                  className="transition-colors hover:bg-surface-muted/50"
+                >
                   <Td className="px-6 py-3">
                     <Link
                       to={`/verifications/users/${session.id}`}

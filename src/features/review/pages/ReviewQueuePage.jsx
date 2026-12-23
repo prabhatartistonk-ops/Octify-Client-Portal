@@ -342,6 +342,7 @@ export default function ReviewQueuePage() {
                 {rows.map((item) => (
                   <Tr
                     key={item.record.id}
+                    cardHref={`/review/${item.record.id}`}
                     onClick={() => navigate(`/review/${item.record.id}`)}
                     className="cursor-pointer transition-colors hover:bg-surface-muted/50"
                   >

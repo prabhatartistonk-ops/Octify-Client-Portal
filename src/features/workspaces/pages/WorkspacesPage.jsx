@@ -6,11 +6,7 @@ import CombinedReportPage from "./CombinedReportPage";
 import OverviewPage from "./OverviewPage";
 import WorkspaceDetailPage from "./WorkspaceDetailPage";
 import WorkspaceListPage from "./WorkspaceListPage";
-
-/*
-  Organisation and workspaces, screen guide 13.1 to 13.3 (PR-029 to PR-034). Admins get the organisation
-  overview and the combined report as tabs; everyone else only sees the workspaces they're assigned to.
-*/
+ 
 export default function WorkspacesPage() {
   const { isAdmin } = useWorkspaceAccess();
   return (
@@ -28,7 +24,7 @@ export default function WorkspacesPage() {
           <Alert tone="info">Only Admins can create workspaces or change their settings.</Alert>
         </div>
       )}
-      <Routes>
+      <Routes> 
         <Route index element={<Navigate to={isAdmin ? "overview" : "list"} replace />} />
         <Route path="overview" element={isAdmin ? <OverviewPage /> : <Navigate to="../list" replace />} />
         <Route path="list" element={<WorkspaceListPage />} />

@@ -333,6 +333,7 @@ export default function VideoKycPage() {
                   {rows.map((item) => (
                     <Tr
                       key={item.id}
+                      cardHref={`/workflows/video-kyc/bookings/${item.id}`}
                       onClick={() => navigate(`/workflows/video-kyc/bookings/${item.id}`)}
                       className="cursor-pointer transition-colors hover:bg-surface-muted/50"
                     >

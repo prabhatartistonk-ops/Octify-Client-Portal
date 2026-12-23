@@ -17,7 +17,6 @@ import { TBody, THead, Table, Td, Th, Tr } from "../../../components/ui/DataTabl
 
 const DAY = 24 * 60 * 60 * 1000;
 
-// 13.3 Organisation-level reporting (PR-033): every workspace the Admin can reach, side by side.
 export default function CombinedReportPage() {
   const { workspaces } = useWorkspaceAccess();
   const records = useRecords();
@@ -56,7 +55,7 @@ export default function CombinedReportPage() {
               member.status === "Active" && (member.role === "Admin" || member.workspaces.includes(workspace.id)),
           ).length,
         };
-      });
+      }); 
   }, [workspaces, records, members, range, now]);
 
   const total = rows.reduce((sum, row) => sum + row.sessions, 0);
@@ -95,7 +94,7 @@ export default function CombinedReportPage() {
           value={rows.reduce((sum, row) => sum + row.review, 0)}
           detail="Manual review queue"
         />
-        <KpiTile label="Approvals waiting" value={waiting} detail="Sensitive changes for a second person" />
+        <KpiTile label="Approvals waiting" value={waiting} detail="Sensitive changes for a second person" /> 
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
@@ -105,8 +104,8 @@ export default function CombinedReportPage() {
               label: row.name,
               value: row.sessions,
               display: `${row.sessions} · ${percent(row.sessions, total)}%`,
-            }))}
-          />
+            }))} 
+          /> 
         </Section>
         <Section title="Spending by workspace">
           <RankedBars items={rows.map((row) => ({ label: row.name, value: row.spend }))} format={formatMoney} />
@@ -131,7 +130,7 @@ export default function CombinedReportPage() {
             </THead>
             <TBody className="divide-y divide-line">
               {rows.map((row) => (
-                <Tr key={row.id}>
+                <Tr key={row.id} cardHref={`/workspaces/${row.id}`}>
                   <Td className="px-5 py-2.5">
                     <Link to={`/workspaces/${row.id}`} className="font-medium text-ink hover:underline">
                       {row.name}
@@ -170,7 +169,7 @@ export default function CombinedReportPage() {
               </span>
             </li>
           ))}
-        </ol>
+        </ol>  
       </Section>
 
       <FixedRules
@@ -183,4 +182,4 @@ export default function CombinedReportPage() {
       />
     </div>
   );
-}
+} 

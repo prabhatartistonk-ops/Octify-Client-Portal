@@ -20,8 +20,7 @@ import { useWorkspaceAccess } from "../hooks/useWorkspaceAccess";
 import { useOrgWorkspaces } from "../stores/useOrgWorkspaces";
 
 const FLOW_TONES = { Published: "success", Draft: "neutral", Inactive: "warning", Archived: "neutral" };
-
-// 13.2 One workspace: usage, people, workflows, integrations, storage and plan limits (PR-030 to PR-034).
+ 
 export default function WorkspaceDetailPage() {
   const { workspaceId } = useParams();
   const location = useLocation();
