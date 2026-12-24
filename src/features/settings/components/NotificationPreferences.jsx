@@ -83,14 +83,13 @@ export function NotificationPreferences() {
   );
 }
 
-// Recent email and SMS deliveries (PR-336): failed ones are retried, and can be sent again.
 export function DeliveryHistory() {
   const deliveries = useNotificationStore((state) => state.deliveries);
-  const items = useNotificationStore((state) => state.items);
-  const retryDelivery = useNotificationStore((state) => state.retryDelivery);
-  return (
+  const items = useNotificationStore((state) => state.items); 
+  const retryDelivery = useNotificationStore((state) => state.retryDelivery); 
+  return ( 
     <Card>
-      <CardHeader
+      <CardHeader 
         title="Recent deliveries"
         description={`Emails and SMS sent to you. Failed ones are tried ${DELIVERY_RETRIES} times.`}
       />
