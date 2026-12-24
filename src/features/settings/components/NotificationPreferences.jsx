@@ -103,7 +103,7 @@ export function DeliveryHistory() {
               </span>
               <span className="block text-xs text-muted">
                 {item.to} · {formatDateTime(item.at)} · {item.attempts} {item.attempts === 1 ? "try" : "tries"}
-                {item.error && ` · ${item.error}`}
+                {item.error && ` · ${item.error}`} 
               </span>
             </span>
             <Badge tone={DELIVERY_STATUSES[item.status]}>{item.status}</Badge>

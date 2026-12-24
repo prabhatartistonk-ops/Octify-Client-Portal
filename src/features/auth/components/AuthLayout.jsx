@@ -51,7 +51,7 @@ export function AuthLayout({ eyebrow, icon, title, description, children, footer
         <div className="relative flex min-w-0 flex-1 flex-col lg:overflow-y-auto">
           <header className="flex h-16 shrink-0 items-center justify-between px-5 sm:px-8 lg:pl-5 short:h-12">
             <Logo />
-            <LanguageSelect />
+             
           </header>
 
           <main id="main" className="flex flex-1 justify-center px-5 py-8 sm:px-8 lg:items-center short:py-3">

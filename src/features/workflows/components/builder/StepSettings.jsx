@@ -11,11 +11,6 @@ const MODE_TEXT = {
   Conditional: "Only shown when a rule on the Rules tab adds it.",
 };
 
-/*
-  Settings of the selected step (section 8, PR-047, PR-049). Only what the PRD marks as configurable can be
-  changed; the rest of the step's behaviour is fixed by the platform and listed under "What the customer gets".
-  Thresholds and retries are the same values as on the Rules and Retries tabs.
-*/
 export function StepSettings({ entry, config, issues, readOnly, onChange, onConfigChange, onGoTo }) {
   const settings = { ...defaultSettings(entry.key), ...entry.settings };
   const set = (patch) => onChange({ ...entry, settings: { ...settings, ...patch } });

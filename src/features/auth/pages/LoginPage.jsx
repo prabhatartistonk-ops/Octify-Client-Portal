@@ -126,7 +126,7 @@ export default function LoginPage() {
           labelAction={<TextLink to="/forgot-password">Forgot password?</TextLink>}
           value={values.password}
           onChange={(event) => setField("password", event.target.value)}
-          error={errors.password}
+          error={errors.password} 
           disabled={lockedOut}
           required
         />

@@ -20,10 +20,6 @@ function conditionText(rule) {
   return CONDITION_FIELDS[rule.field]?.label.toLowerCase() ?? "a condition is met";
 }
 
-/*
-  7.3 to 7.5: step library (left), the ordered steps (centre, drag or arrows to reorder) and the selected
-  step's settings (right). Dependencies are checked live (PR-048).
-*/
 export function StepsSection({ workflow, config, issues, readOnly, onChange, onGoTo, initialStep }) {
   const [selected, setSelected] = useState(initialStep ?? config.steps[1]?.key ?? "consent");
   const [dragKey, setDragKey] = useState(null);
