@@ -27,6 +27,10 @@ export const DEMO_TICKETS = [
         ...me(
           5 * HOUR,
           "Since this morning our core banking endpoint gets 503s for verification.completed events. Octify is retrying, but can you confirm nothing is wrong on your side?",
+          [
+            { name: "webhook-503-deliveries.png", size: 212000 },
+            { name: "load-balancer-log.txt", size: 18400 },
+          ],
         ),
         by: "usr_arjun",
       },
@@ -58,7 +62,10 @@ export const DEMO_TICKETS = [
         ...me(
           2 * DAY,
           "Several customers say the camera won't capture the back of the 2019 Aadhaar layout. Session examples: ses_8f0d11, ses_8f0f30.",
-          [{ name: "camera-error.png", size: 184000 }],
+          [
+            { name: "camera-error.png", size: 184000 },
+            { name: "aadhaar-back-capture.jpg", size: 236000 },
+          ],
         ),
         by: "usr_kavya",
       },

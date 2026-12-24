@@ -154,7 +154,7 @@ export default function AgreementsPage() {
                 <label
                   key={plan.id}
                   className={cn(
-                    "relative flex cursor-pointer flex-col gap-1.5 rounded-xl border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
+                    "relative flex cursor-pointer flex-col gap-1.5 rounded-xl border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-fg",
                     selected ? "border-brand bg-brand-soft/50" : "border-line-strong hover:border-ink/25",
                     errors.plan && !selected && "border-danger/60",
                   )}

@@ -94,7 +94,7 @@ export default function TicketsPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Ticket ID or subject"
-            className="h-9 w-full rounded-full border border-line-strong bg-(--field-bg) pr-4 pl-10 text-sm text-ink placeholder:text-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="h-9 w-full rounded-full border border-line-strong bg-(--field-bg) pr-4 pl-10 text-sm text-ink placeholder:text-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-fg"
           />
         </label>
       </div>
@@ -118,7 +118,7 @@ export default function TicketsPage() {
               <button
                 type="button"
                 onClick={() => navigate(`/support/tickets/${ticket.id}`)}
-                className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4 text-left transition-colors hover:bg-surface-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+                className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4 text-left transition-colors hover:bg-surface-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-fg"
               >
                 <div className="min-w-0 flex-1 basis-72">
                   <p className="truncate font-medium text-ink">{ticket.subject}</p>

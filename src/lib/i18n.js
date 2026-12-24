@@ -74,6 +74,7 @@ const HI = {
   "Security & Compliance": "सुरक्षा और अनुपालन",
   "Privacy & compliance": "गोपनीयता और अनुपालन",
   "Audit log": "ऑडिट लॉग",
+  "Account & data": "खाता और डेटा",
   Notifications: "सूचनाएँ",
   Support: "सहायता",
 

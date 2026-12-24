@@ -188,7 +188,7 @@ export function QuestionnaireBuilder({ questions, languages, onChange, disabled 
                                       ),
                                     })
                                   }
-                                  className="h-10 flex-1 rounded-xl border border-line-strong bg-(--field-bg) px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-brand"
+                                  className="h-10 flex-1 rounded-xl border border-line-strong bg-(--field-bg) px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-fg"
                                 />
                                 <button
                                   type="button"

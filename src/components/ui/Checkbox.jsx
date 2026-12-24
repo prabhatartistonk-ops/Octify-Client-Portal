@@ -14,7 +14,7 @@ export function Checkbox({ label, error, className, id, ...props }) {
             type="checkbox"
             aria-invalid={Boolean(error) || undefined}
             aria-describedby={error ? `${checkboxId}-error` : undefined}
-            className="peer size-5 cursor-pointer appearance-none rounded-md border border-line-strong bg-surface transition-colors checked:border-brand checked:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-invalid:border-danger"
+            className="peer size-5 cursor-pointer appearance-none rounded-md border border-line-strong bg-surface transition-colors checked:border-brand checked:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-fg aria-invalid:border-danger"
             {...props}
           />
           <Check

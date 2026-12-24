@@ -49,7 +49,6 @@ const matches = (query, values) =>
       .includes(query),
   );
 
- 
 export default function BusinessListPage({ mode = "all", basePath = "/verifications/business" }) {
   const kybWorkflows = useStartableWorkflows("kyb");
   const navigate = useNavigate();
@@ -247,7 +246,7 @@ export default function BusinessListPage({ mode = "all", basePath = "/verificati
               value={filters.query}
               onChange={(event) => set("query")(event.target.value)}
               placeholder="Business, registration number or case ID"
-              className="h-9 w-full rounded-full border border-line-strong bg-(--field-bg) pr-4 pl-10 text-sm text-ink placeholder:text-muted focus:border-line-strong focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="h-9 w-full rounded-full border border-line-strong bg-(--field-bg) pr-4 pl-10 text-sm text-ink placeholder:text-muted focus:border-line-strong focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-fg"
             />
           </label>
         </div>

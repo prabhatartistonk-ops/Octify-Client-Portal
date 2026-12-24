@@ -14,6 +14,10 @@ import { useTeamStore } from "../../team/stores/useTeamStore";
 import { AttachmentPicker, TicketStatus } from "../components/SupportParts";
 import { PRIORITIES, REOPEN_DAYS, TICKET_CATEGORIES } from "../data/supportConfig";
 import { useSupportStore } from "../stores/useSupportStore";
+import { screenshotImage } from "../../../lib/demoImages";
+import { ImageTile } from "../../verifications/components/DetailParts";
+
+const isImage = (file) => /\.(png|jpe?g)$/i.test(file.name);
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -111,17 +115,30 @@ export default function TicketDetailPage() {
                       >
                         {message.text}
                       </div>
-                      {message.files?.length > 0 && (
-                        <ul className="mt-2 flex flex-wrap gap-2">
-                          {message.files.map((file) => (
-                            <li
+                      {message.files?.some(isImage) && (
+                        <div className="mt-2 grid max-w-md grid-cols-2 gap-2">
+                          {message.files.filter(isImage).map((file) => (
+                            <ImageTile
                               key={file.name}
-                              className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs text-ink-soft"
-                            >
-                              <FileText className="size-3.5" aria-hidden="true" />
-                              {file.name} · {formatBytes(file.size)}
-                            </li>
+                              label={`${file.name} · ${formatBytes(file.size)}`}
+                              src={screenshotImage({ title: file.name.replace(/\.[^.]+$/, "").replaceAll("-", " ") })}
+                            />
                           ))}
+                        </div>
+                      )}
+                      {message.files?.some((file) => !isImage(file)) && (
+                        <ul className="mt-2 flex flex-wrap gap-2">
+                          {message.files
+                            .filter((file) => !isImage(file))
+                            .map((file) => (
+                              <li
+                                key={file.name}
+                                className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs text-ink-soft"
+                              >
+                                <FileText className="size-3.5" aria-hidden="true" />
+                                {file.name} · {formatBytes(file.size)}
+                              </li>
+                            ))}
                         </ul>
                       )}
                     </div>

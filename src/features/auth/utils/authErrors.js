@@ -9,7 +9,6 @@ export const AUTH_ERRORS = {
   CODE_EXPIRED: "CODE_EXPIRED",
   PROVIDER_CANCELLED: "PROVIDER_CANCELLED",
   PROVIDER_FAILED: "PROVIDER_FAILED",
-  PASSKEY_UNSUPPORTED: "PASSKEY_UNSUPPORTED",
   LINK_EXPIRED: "LINK_EXPIRED",
   LINK_USED: "LINK_USED",
   LINK_INVALID: "LINK_INVALID",
@@ -25,7 +24,6 @@ export class AuthError extends Error {
     this.code = code;
   }
 }
-
 // Plain-language messages. They never say whether an account exists (PR-014).
 const MESSAGES = {
   [AUTH_ERRORS.INVALID_CREDENTIALS]: "Email or password is incorrect.",
@@ -39,7 +37,6 @@ const MESSAGES = {
   [AUTH_ERRORS.PROVIDER_CANCELLED]: "Sign-in was cancelled. Try again or choose another way to sign in.",
   [AUTH_ERRORS.PROVIDER_FAILED]:
     "We couldn't sign you in with that account. Use the account your company invited, or sign in with your email.",
-  [AUTH_ERRORS.PASSKEY_UNSUPPORTED]: "This browser doesn't support passkeys. Choose another way to sign in.",
   [AUTH_ERRORS.LINK_EXPIRED]: "This link has expired.",
   [AUTH_ERRORS.LINK_USED]: "This link has already been used.",
   [AUTH_ERRORS.LINK_INVALID]: "This link isn't valid.",

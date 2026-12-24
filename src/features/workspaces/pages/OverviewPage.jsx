@@ -41,7 +41,7 @@ function Tile({ to, icon: Icon, title, value, detail }) {
     </Link>
   );
 }
- 
+
 export default function OverviewPage() {
   const members = useTeamStore((state) => state.members);
   const invites = useTeamStore((state) => state.invites);

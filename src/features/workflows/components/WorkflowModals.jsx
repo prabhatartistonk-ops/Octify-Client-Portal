@@ -100,7 +100,7 @@ export function CreateWorkflowModal({ workspace, workflows, onClose, onCreated }
               <label
                 key={option.value}
                 className={cn(
-                  "flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
+                  "flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-fg",
                   values.type === option.value
                     ? "border-brand bg-brand-soft/40"
                     : "border-line-strong hover:border-ink/30",

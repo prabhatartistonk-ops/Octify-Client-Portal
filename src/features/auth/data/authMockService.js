@@ -58,17 +58,10 @@ export const authMockService = {
     return { user: { ...DEMO_USER } };
   },
 
-  // Google, Microsoft, GitHub and Apple: the account is checked by the provider, then 2FA runs as usual.
+  // Sign in with Google: the account is checked by Google, then 2FA runs as usual.
   async signInWithProvider() {
     await wait(900);
     return { requiresTwoFactor: true, email: DEMO_USER.email, methods: ["authenticator", "email"] };
-  },
-
-  // A passkey is already two factors (device + fingerprint, face or PIN), so no 2FA step follows.
-  async signInWithPasskey() {
-    if (typeof window.PublicKeyCredential === "undefined") throw new AuthError(AUTH_ERRORS.PASSKEY_UNSUPPORTED);
-    await wait(900);
-    return { user: { ...DEMO_USER } };
   },
 
   // Same response whether or not the email exists (PR-014).

@@ -33,7 +33,7 @@ export default function HelpPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search help, like webhook 503 or invite"
-          className="h-12 w-full rounded-2xl border border-line-strong bg-surface pr-4 pl-12 text-ink placeholder:text-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          className="h-12 w-full rounded-2xl border border-line-strong bg-surface pr-4 pl-12 text-ink placeholder:text-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-fg"
         />
       </label>
       <div className="flex scrollbar-none gap-2 overflow-x-auto" role="group" aria-label="Topics">

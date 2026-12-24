@@ -2,11 +2,13 @@ import { Eye, ScanFace, ShieldCheck } from "lucide-react";
 import { Button } from "../../../../components/ui/Button";
 import { Card, CardBody, CardHeader } from "../../../../components/ui/Card";
 import { DOCUMENT_TYPES } from "../../data/verificationsConfig";
+import { sessionImages } from "../../utils/sessionImages";
 import { ImageTile, Locked } from "../DetailParts";
 
 // Document images, and biometric captures that stay hidden until the viewer asks (each view is audited).
-export function DocumentsTab({ record, access, showBiometrics, onShowBiometrics }) {
+export function DocumentsTab({ record, customer, access, showBiometrics, onShowBiometrics }) {
   const doc = DOCUMENT_TYPES[record.documentType];
+  const images = sessionImages(record, customer);
   return (
     <>
       <Card>
@@ -17,9 +19,9 @@ export function DocumentsTab({ record, access, showBiometrics, onShowBiometrics 
           ) : record.progress.done === 0 ? (
             <p className="text-sm text-muted">No images yet. The customer hasn't captured the document.</p>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <ImageTile label="Front" />
-              {doc?.sides === 2 && <ImageTile label="Back" />}
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <ImageTile label="Front" src={images.front} aspect="card" />
+              {images.back && <ImageTile label="Back" src={images.back} aspect="card" />}
             </div>
           )}
         </CardBody>
@@ -36,9 +38,9 @@ export function DocumentsTab({ record, access, showBiometrics, onShowBiometrics 
             <p className="text-sm text-muted">No biometric capture yet.</p>
           ) : showBiometrics ? (
             <>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <ImageTile label="Selfie" icon={ScanFace} />
-                <ImageTile label="Liveness frame" icon={ScanFace} />
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <ImageTile label="Selfie" icon={ScanFace} src={images.selfie} />
+                <ImageTile label="Liveness frame" icon={ScanFace} src={images.liveness} />
               </div>
               <p className="flex items-center gap-2 text-xs text-muted">
                 <ShieldCheck className="size-4" aria-hidden="true" />

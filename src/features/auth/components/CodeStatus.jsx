@@ -2,7 +2,6 @@ import { Clock, RotateCw } from "lucide-react";
 import { formatDuration } from "../../../lib/formatters";
 import { cn } from "../../../lib/utils";
 
-// "Code expires in 9:41" line under a code input (PR-012, PR-013).
 export function CodeExpiry({ secondsLeft, expired }) {
   return (
     <p className={cn("flex items-center gap-1.5 text-xs", expired ? "font-medium text-danger" : "text-muted")}>
@@ -12,7 +11,6 @@ export function CodeExpiry({ secondsLeft, expired }) {
   );
 }
 
-// Resend button with cooldown and limit, driven by useResendCode().
 export function ResendCode({ resend, canResend, sending, sent, cooldownRemaining, remainingResends, limitReached }) {
   if (limitReached) {
     return (

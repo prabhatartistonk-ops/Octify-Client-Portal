@@ -14,7 +14,7 @@ import { DEMO_TWO_FACTOR } from "../data/settingsDemo";
 import { settingsMockService } from "../data/settingsMockService";
 import { QrCode } from "../../verifications/components/QrCode";
 
-const METHODS = [
+const METHODS = [ 
   {
     id: "authenticator",
     icon: Smartphone,
@@ -112,14 +112,14 @@ export function TwoFactorSetupModal({ onClose, onEnabled }) {
     ),
   };
 
-  return (
+  return ( 
     <Modal title="Set up two-factor authentication" onClose={onClose} footer={footers[step]}>
       {step === "method" && (
         <div role="radiogroup" aria-label="Method" className="grid gap-3">
           {METHODS.map(({ id, icon: Icon, title, text }) => (
             <button
               key={id}
-              type="button"
+              type="button"  
               role="radio"
               aria-checked={method === id}
               onClick={() => setMethod(id)}

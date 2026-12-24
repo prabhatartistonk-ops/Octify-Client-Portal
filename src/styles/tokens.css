@@ -1,9 +1,4 @@
-/*
-  Octify design tokens: the single source of truth for every colour.
-  Taken from the approved reference screens (light and dark).
-  Change values here only. Components use the Tailwind names from index.css
-  (bg-surface, text-muted, border-line, bg-brand ...), never raw hex codes.
-*/
+ 
 :root {
   color-scheme: light;
 

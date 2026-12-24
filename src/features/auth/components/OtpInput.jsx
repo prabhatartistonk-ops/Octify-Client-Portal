@@ -2,12 +2,6 @@ import { useEffect, useRef } from "react";
 import { cn } from "../../../lib/utils";
 import { AUTH_CONFIG } from "../data/authConfig";
 
-/*
-  One box per digit. Supports typing, backspace, arrow keys and pasting the full code.
-  onComplete(code) runs when the last digit is entered.
-  busy: read-only while a code is being checked (keeps focus, unlike disabled).
-  With autoFocus, focus returns to the first box whenever the code is cleared.
-*/
 export function OtpInput({
   value,
   onChange,

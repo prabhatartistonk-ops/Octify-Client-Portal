@@ -21,6 +21,7 @@ import { tabContent } from "../../../lib/motion";
 import { cn } from "../../../lib/utils";
 import { DOCUMENT_TYPES } from "../data/verificationsConfig";
 import { buildDetail } from "../data/verificationsDemo";
+import { sessionImages } from "../utils/sessionImages";
 import { Avatar } from "./Avatar";
 import { SessionStatusBadge } from "./StatusBadges";
 import { workflowName } from "../../workflows/stores/useWorkflowsStore";
@@ -44,6 +45,7 @@ function checkValue(check) {
 // Read-only side panel for a session picked in the list. Decisions are made in Manual Review (PR-207).
 export function QuickView({ record, index, total, access, onMove, onClose }) {
   const detail = useMemo(() => buildDetail(record), [record]);
+  const images = useMemo(() => sessionImages(record, detail.customer), [record, detail]);
   const doc = DOCUMENT_TYPES[record.documentType];
   const passed = detail.checks.filter((check) => check.status === "Passed").length;
   const reasons = detail.risk.factors.filter(
@@ -189,16 +191,23 @@ export function QuickView({ record, index, total, access, onMove, onClose }) {
             ) : (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {[
-                  { label: "Front", icon: ImageIcon },
-                  { label: "Selfie", icon: ScanFace, biometric: true },
-                  { label: "Liveness video", icon: Play, biometric: true },
+                  { label: "Front", icon: ImageIcon, src: images.front },
+                  { label: "Selfie", icon: ScanFace, src: images.selfie, biometric: true },
+                  { label: "Liveness video", icon: Play, src: images.liveness, biometric: true },
                 ].map((item) => (
                   <Link key={item.label} to={`/verifications/users/${record.id}`} className="flex flex-col gap-1.5">
-                    <span className="grid aspect-[4/3] place-items-center rounded-lg border border-line bg-surface-muted text-muted">
+                    <span className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-lg border border-line bg-surface-muted text-muted">
                       {item.biometric && !access.canSeeBiometrics ? (
                         <Lock className="size-5" />
                       ) : (
-                        <item.icon className="size-6" />
+                        <>
+                          <img src={item.src} alt="" className="size-full object-cover" />
+                          {item.icon === Play && (
+                            <span className="absolute grid size-7 place-items-center rounded-full bg-black/55 text-white">
+                              <Play className="size-3.5" aria-hidden="true" />
+                            </span>
+                          )}
+                        </>
                       )}
                     </span>
                     <span className="text-xs text-muted">{item.label}</span>

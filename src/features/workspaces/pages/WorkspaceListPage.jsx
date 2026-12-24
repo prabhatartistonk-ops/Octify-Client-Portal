@@ -93,7 +93,7 @@ export default function WorkspaceListPage() {
                 <button
                   type="button"
                   onClick={() => navigate(`/workspaces/${item.id}`)}
-                  className="group flex h-full w-full flex-col gap-4 rounded-2xl border border-line bg-surface p-5 text-left transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-card focus-visible:outline-2 focus-visible:outline-brand"
+                  className="group flex h-full w-full flex-col gap-4 rounded-2xl border border-line bg-surface p-5 text-left transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-card focus-visible:outline-2 focus-visible:outline-brand-fg"
                 >
                   <div className="flex items-start gap-3">
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand-fg">

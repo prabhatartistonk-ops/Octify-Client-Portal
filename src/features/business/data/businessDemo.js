@@ -14,7 +14,7 @@ export const KYB_WORKFLOWS = [
   { id: "wf_merchant", name: "Merchant onboarding (KYB)", version: 1 },
 ];
 
-export const DEMO_KYB_CASES = [
+const BASE_CASES = [
   {
     id: "kyb_1045",
     ref: "BIZ-2045",
@@ -395,3 +395,111 @@ export const DEMO_KYB_CASES = [
     ],
   },
 ];
+
+/*
+  More cases for the Loan Applications and Credit Cards workspaces, so every workspace has business
+  verifications to show. Each copies one case above with a new business, country and age.
+*/
+function copyCase(baseId, { id, ref, business, registrationNumber, jurisdiction, workspace, hours }) {
+  const base = BASE_CASES.find((item) => item.id === baseId);
+  const shift = (iso) =>
+    new Date(new Date(iso).getTime() - new Date(base.createdAt).getTime() + NOW - hours * 3600000).toISOString();
+  const copy = JSON.parse(JSON.stringify(base));
+  return {
+    ...copy,
+    id,
+    ref,
+    business,
+    registrationNumber: base.registrationNumber ? registrationNumber : null,
+    jurisdiction,
+    workspace,
+    createdAt: hoursAgo(hours),
+    expiresAt: copy.expiresAt ? shift(copy.expiresAt) : undefined,
+    url: copy.url ? `https://verify.octify.example/b/${id}` : undefined,
+    parties: copy.parties.map((party) => (party.subject ? { ...party, name: business } : party)),
+    registration: copy.registration.map((row) =>
+      row.label === "Registered name"
+        ? { ...row, submitted: business, evidence: row.evidence === "Not found" ? row.evidence : business }
+        : row.label === "Registration number" && registrationNumber
+          ? {
+              ...row,
+              submitted: registrationNumber,
+              evidence: row.evidence === "Not found" ? row.evidence : registrationNumber,
+            }
+          : row,
+    ),
+    documents: copy.documents.map((doc) => (doc.about === base.business ? { ...doc, about: business } : doc)),
+    decision: copy.decision ? { ...copy.decision, at: shift(copy.decision.at) } : undefined,
+    history: copy.history.map((event) => ({ ...event, at: shift(event.at) })),
+  };
+}
+
+const MORE_CASES = [
+  copyCase("kyb_1044", {
+    id: "kyb_1050",
+    ref: "BIZ-2050",
+    business: "Mwanza Agro Traders Ltd",
+    registrationNumber: "TZ-118204",
+    jurisdiction: "TZ",
+    workspace: "ws_loans",
+    hours: 3,
+  }),
+  copyCase("kyb_1041", {
+    id: "kyb_1049",
+    ref: "BIZ-2049",
+    business: "Kumasi Textile Mills Ltd",
+    registrationNumber: "CS-0519934",
+    jurisdiction: "GH",
+    workspace: "ws_loans",
+    hours: 20,
+  }),
+  copyCase("kyb_1038", {
+    id: "kyb_1040",
+    ref: "BIZ-2040",
+    business: "Lagos Logistics Hub Ltd",
+    registrationNumber: "RC-1928374",
+    jurisdiction: "NG",
+    workspace: "ws_loans",
+    hours: 90,
+  }),
+  copyCase("kyb_1043", {
+    id: "kyb_1048",
+    ref: "BIZ-2048",
+    business: "Bengaluru Tech Supplies Pvt Ltd",
+    registrationNumber: "U72900KA2019PTC1",
+    jurisdiction: "IN",
+    workspace: "ws_cards",
+    hours: 7,
+  }),
+  copyCase("kyb_1045", {
+    id: "kyb_1047",
+    ref: "BIZ-2047",
+    business: "Arusha Safari Outfitters Ltd",
+    registrationNumber: null,
+    jurisdiction: "TZ",
+    workspace: "ws_cards",
+    hours: 2,
+  }),
+  copyCase("kyb_1038", {
+    id: "kyb_1039",
+    ref: "BIZ-2039",
+    business: "Austin Hardware Supply Co",
+    registrationNumber: "TX-0801552",
+    jurisdiction: "US",
+    workspace: "ws_cards",
+    hours: 75,
+  }),
+  copyCase("kyb_1035", {
+    id: "kyb_1036",
+    ref: "BIZ-2036",
+    business: "Montego Freight Ltd",
+    registrationNumber: "JM-80412",
+    jurisdiction: "JM",
+    workspace: "ws_cards",
+    hours: 140,
+  }),
+];
+
+export const DEMO_KYB_CASES = [...BASE_CASES, ...MORE_CASES].sort(
+  (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+);

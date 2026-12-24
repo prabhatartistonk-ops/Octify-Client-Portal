@@ -20,7 +20,7 @@ import { useWorkspaceAccess } from "../hooks/useWorkspaceAccess";
 import { useOrgWorkspaces } from "../stores/useOrgWorkspaces";
 
 const FLOW_TONES = { Published: "success", Draft: "neutral", Inactive: "warning", Archived: "neutral" };
- 
+
 export default function WorkspaceDetailPage() {
   const { workspaceId } = useParams();
   const location = useLocation();

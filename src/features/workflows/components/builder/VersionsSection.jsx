@@ -126,7 +126,7 @@ export function VersionsSection({ workflow }) {
             <ul className="flex flex-col gap-2">
               {changes.map((change) => (
                 <li key={change} className="flex items-start gap-2 text-sm text-ink">
-                  <GitCompare className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                  <GitCompare className="mt-0.5 size-4 shrink-0 text-brand-fg" aria-hidden="true" />
                   {change}
                 </li>
               ))}

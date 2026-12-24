@@ -9,6 +9,7 @@ import { useAuthStore } from "../../auth/stores/useAuthStore";
 import { ReviewHistory } from "../../verifications/components/ReviewHistory";
 import { useRecords } from "../../verifications/hooks/useRecords";
 import { useVerificationsStore } from "../../verifications/stores/useVerificationsStore";
+import { sessionImages } from "../../verifications/utils/sessionImages";
 import { CaseFactsCards } from "../components/screen/CaseFactsCards";
 import { DecisionBar } from "../components/screen/DecisionBar";
 import { DocumentCard, FaceCard, ResultsCard } from "../components/screen/EvidenceCards";
@@ -55,6 +56,7 @@ export default function ReviewScreenPage() {
   const inReview = record.status === "review";
   const canAct = inReview && access.canReview(record);
   const face = detail.checks.find((check) => check.key === "face");
+  const images = sessionImages(record, detail.customer);
   const someoneElse = record.reviewer && record.reviewer !== user?.id ? memberName(record.reviewer) : null;
   const blockedReason =
     inReview && !access.canReview(record)
@@ -95,8 +97,8 @@ export default function ReviewScreenPage() {
 
       <div className="grid gap-6 xl:grid-cols-5">
         <div className="flex min-w-0 flex-col gap-6 xl:col-span-3">
-          <DocumentCard record={record} canSee={access.canSeeDocuments} />
-          {face && <FaceCard face={face} canSee={access.canSeeBiometrics} />}
+          <DocumentCard record={record} images={images} canSee={access.canSeeDocuments} />
+          {face && <FaceCard face={face} images={images} canSee={access.canSeeBiometrics} />}
           <ResultsCard checks={detail.checks} />
         </div>
         <div className="flex min-w-0 flex-col gap-6 xl:col-span-2">

@@ -150,6 +150,7 @@ export const NAV_ITEMS = [
       { to: "/security/overview", label: "Overview" },
       { to: "/security/privacy", label: "Privacy & compliance" },
       { to: "/security/audit", label: "Audit log" },
+      { to: "/security/account", label: "Account & data", roles: ["Admin"] },
     ],
   },
   { key: "notifications", to: "/notifications", label: "Notifications", icon: Bell, group: "Account" },

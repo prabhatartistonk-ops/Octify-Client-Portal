@@ -23,7 +23,6 @@ const LIMITATIONS = [
   "Location from device and network data is estimated.",
 ];
 
-// 5.8 Verification report (PR-201). Printable; "Save as PDF" in the print dialog downloads it.
 export default function VerificationReportPage() {
   const { id } = useParams();
   const role = useAuthStore((state) => state.user?.role);

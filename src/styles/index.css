@@ -95,7 +95,7 @@
     @apply bg-background font-sans text-sm text-ink;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand;
+    @apply outline-2 outline-offset-2 outline-brand-fg;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -179,14 +179,13 @@
   }
 }
 
-/* Dotted texture that fades out towards the edges. */
+ /* Dotted texture that fades out towards the edges. */
 .bg-dots {
   background-image: radial-gradient(var(--line-strong) 1px, transparent 1.3px);
   background-size: 6px 6px;
   mask-image: radial-gradient(70% 80% at 50% 40%, black, transparent);
 }
-
-/* Printing a report: hide the portal frame and print the report on white. */
+ 
 @media print {
   .print-hide,
   .no-print {

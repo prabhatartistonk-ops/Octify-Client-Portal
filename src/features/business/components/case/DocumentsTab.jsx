@@ -1,6 +1,7 @@
 import { FileText } from "lucide-react";
 import { Card, CardBody, CardHeader } from "../../../../components/ui/Card";
 import { ImageTile, Locked } from "../../../verifications/components/DetailParts";
+import { paperImage } from "../../../../lib/demoImages";
 import { KybCheckBadge } from "../BusinessBadges";
 
 export function DocumentsTab({ item, canSeeDocuments }) {
@@ -17,8 +18,13 @@ export function DocumentsTab({ item, canSeeDocuments }) {
             {doc.missing ? (
               <p className="text-sm text-muted">Waiting for the representative to upload it.</p>
             ) : canSeeDocuments ? (
-              <div className="max-w-xs">
-                <ImageTile label="Uploaded document" icon={FileText} />
+              <div className="max-w-[12rem]">
+                <ImageTile
+                  label="Uploaded document"
+                  icon={FileText}
+                  aspect="page"
+                  src={paperImage({ title: doc.name, business: doc.about })}
+                />
               </div>
             ) : (
               <Locked text="Your role can't view case evidence." />

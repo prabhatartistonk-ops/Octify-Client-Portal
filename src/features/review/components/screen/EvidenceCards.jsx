@@ -7,7 +7,7 @@ import { Facts, ImageTile, Locked } from "../../../verifications/components/Deta
 import { CheckStatusBadge } from "../../../verifications/components/StatusBadges";
 import { DOCUMENT_TYPES } from "../../../verifications/data/verificationsConfig";
 
-export function DocumentCard({ record, canSee }) {
+export function DocumentCard({ record, images, canSee }) {
   const doc = DOCUMENT_TYPES[record.documentType];
   return (
     <Card>
@@ -17,8 +17,8 @@ export function DocumentCard({ record, canSee }) {
           <Locked text="Your role can't view identity documents." />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
-            <ImageTile label="Front" />
-            {doc?.sides === 2 && <ImageTile label="Back" />}
+            <ImageTile label="Front" src={images.front} aspect="card" />
+            {images.back && <ImageTile label="Back" src={images.back} aspect="card" />}
           </div>
         )}
       </CardBody>
@@ -27,7 +27,7 @@ export function DocumentCard({ record, canSee }) {
 }
 
 // Selfie next to the document photo, hidden until the reviewer asks. Every view is audited.
-export function FaceCard({ face, canSee }) {
+export function FaceCard({ face, images, canSee }) {
   const [showBiometrics, setShowBiometrics] = useState(false);
   return (
     <Card>
@@ -42,8 +42,8 @@ export function FaceCard({ face, canSee }) {
         ) : showBiometrics ? (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <ImageTile label="Photo on the document" icon={ScanFace} />
-              <ImageTile label="Live selfie" icon={ScanFace} />
+              <ImageTile label="Photo on the document" icon={ScanFace} src={images.documentPhoto} />
+              <ImageTile label="Live selfie" icon={ScanFace} src={images.selfie} />
             </div>
             <p className="flex items-center gap-2 text-xs text-muted">
               <ShieldCheck className="size-4" aria-hidden="true" />

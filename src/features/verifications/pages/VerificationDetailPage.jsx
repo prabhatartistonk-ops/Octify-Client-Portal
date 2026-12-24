@@ -100,6 +100,7 @@ export default function VerificationDetailPage() {
         {tab === "documents" && (
           <DocumentsTab
             record={record}
+            customer={detail.customer}
             access={access}
             showBiometrics={showBiometrics}
             onShowBiometrics={() => setShowBiometrics(true)}

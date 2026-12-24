@@ -37,7 +37,7 @@ export function ColourField({ label, hint, value, onChange, error, against, disa
           onChange={(event) =>
             onChange(event.target.value.startsWith("#") ? event.target.value : `#${event.target.value}`)
           }
-          className="h-11 w-32 rounded-xl border border-line-strong bg-(--field-bg) px-3 font-mono text-sm text-ink uppercase focus:outline-none focus-visible:outline-2 focus-visible:outline-brand aria-invalid:border-danger"
+          className="h-11 w-32 rounded-xl border border-line-strong bg-(--field-bg) px-3 font-mono text-sm text-ink uppercase focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-fg aria-invalid:border-danger"
         />
         {ratio != null && (
           <span

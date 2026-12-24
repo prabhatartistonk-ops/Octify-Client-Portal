@@ -131,7 +131,7 @@ export default function MembersPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Name or email"
-                className="h-9 w-full rounded-full border border-line-strong bg-(--field-bg) pr-4 pl-10 text-sm text-ink placeholder:text-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="h-9 w-full rounded-full border border-line-strong bg-(--field-bg) pr-4 pl-10 text-sm text-ink placeholder:text-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-fg"
               />
             </label>
           </div>
@@ -199,7 +199,7 @@ export default function MembersPage() {
                       <Td className="py-3 pr-3 pl-5">
                         <button
                           type="button"
-                          className="text-left focus-visible:outline-2 focus-visible:outline-brand"
+                          className="text-left focus-visible:outline-2 focus-visible:outline-brand-fg"
                           aria-label={`Manage ${member.name}`}
                           onClick={(event) => {
                             event.stopPropagation();

@@ -8,6 +8,7 @@ import { Button } from "../../../components/ui/Button";
 import { Modal } from "../../../components/ui/Modal";
 import { Textarea } from "../../../components/ui/Textarea";
 import { formatDateTime } from "../../../lib/formatters";
+import { useAccountStore } from "../../security/stores/useAccountStore";
 import { useStorageStore } from "../../storage/stores/useStorageStore";
 import { FixedRules, Segmented } from "../../workflows/components/builder/parts";
 import { Avatar } from "../components/TeamParts";
@@ -23,12 +24,16 @@ const RESULT = {
   storage: "The storage change applies straight away.",
   financial: "The new limit applies straight away.",
   export: "The requester can download the file for 24 hours.",
+  companyExport: "The file is prepared and can be downloaded for 7 days.",
+  closure: "The account closes at the end of the notice period. It can still be cancelled until then.",
 };
 const LINKS = {
   storage: "/storage/overview",
   workflow: "/workflows",
   financial: "/billing/wallet",
   permission: "/team/members",
+  companyExport: "/security/account",
+  closure: "/security/account",
 };
 
 /*
@@ -36,13 +41,16 @@ const LINKS = {
   which come from the Storage module's own queue. Nobody approves their own request.
 */
 export default function ApprovalsPage() {
-  const { userId, can } = useTeamContext();
+  const { userId, role, can } = useTeamContext();
   const approvals = useTeamStore((state) => state.approvals);
   const members = useTeamStore((state) => state.members);
   const decide = useTeamStore((state) => state.decide);
   const storagePending = useStorageStore((state) => state.pending);
   const approveStorage = useStorageStore((state) => state.approveChange);
   const rejectStorage = useStorageStore((state) => state.rejectChange);
+  const companyExports = useAccountStore((state) => state.exports);
+  const closure = useAccountStore((state) => state.closure);
+  const decideAccount = useAccountStore((state) => state.decide);
   const [view, setView] = useState("Waiting");
   const [dialog, setDialog] = useState(null);
   const [reason, setReason] = useState("");
@@ -60,8 +68,32 @@ export default function ApprovalsPage() {
           source: "storage",
           reason: item.reason,
         })),
+        ...companyExports
+          .filter((item) => item.parts.includes("media"))
+          .map((item) => ({
+            ...item,
+            type: "companyExport",
+            source: "account",
+            summary: `Export company data with documents and biometrics (${item.format.toUpperCase()})`,
+            status: item.status === "Ready" ? "Approved" : item.status,
+            reason: item.rejection,
+          })),
+        ...(closure && closure.status !== "Cancelled"
+          ? [
+              {
+                ...closure,
+                type: "closure",
+                source: "account",
+                summary: "Close the company account",
+                detail: `Reason: ${closure.reason}${closure.note ? `. ${closure.note}` : ""}`,
+                status:
+                  closure.status === "Waiting" ? "Waiting" : closure.status === "Rejected" ? "Rejected" : "Approved",
+                reason: closure.rejection,
+              },
+            ]
+          : []),
       ].sort((a, b) => new Date(b.decidedAt ?? b.requestedAt) - new Date(a.decidedAt ?? a.requestedAt)),
-    [approvals, storagePending],
+    [approvals, storagePending, companyExports, closure],
   );
   const waiting = all.filter((item) => item.status === "Waiting");
   const rows = view === "Waiting" ? waiting : all.filter((item) => item.status !== "Waiting");
@@ -69,6 +101,7 @@ export default function ApprovalsPage() {
 
   function blockReason(item) {
     if (item.requestedBy === userId) return "You asked for this. Another person must approve it.";
+    if (APPROVAL_TYPES[item.type].adminOnly && role !== "Admin") return "Needs another Admin.";
     const needs = APPROVAL_TYPES[item.type].needs;
     if (!can(needs)) return `Needs someone who can ${permissionLabel(needs).toLowerCase()}.`;
     return "";
@@ -76,7 +109,10 @@ export default function ApprovalsPage() {
 
   function finish(approved) {
     const item = dialog.item;
-    if (item.source === "storage") {
+    if (item.source === "account") {
+      decideAccount(item.type === "closure" ? "closure" : "export", item.id, approved, userId, reason.trim());
+      useTeamStore.getState().log("approvals", userId, `${approved ? "Approved" : "Rejected"}: ${item.summary}`);
+    } else if (item.source === "storage") {
       if (approved) approveStorage(item.id, userId);
       else rejectStorage(item.id, userId, reason.trim());
       useTeamStore.getState().log("approvals", userId, `${approved ? "Approved" : "Rejected"}: ${item.summary}`);

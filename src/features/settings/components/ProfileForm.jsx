@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { Camera, Lock } from "lucide-react";
 import { Alert } from "../../../components/ui/Alert";
 import { Button } from "../../../components/ui/Button";
@@ -95,13 +94,13 @@ export function ProfileForm() {
                   {initialsOf(profile.fullName || "?")}
                 </span>
               )}
-              <button
+              <button 
                 type="button"
                 onClick={() => fileInput.current?.click()}
                 aria-label="Change profile image"
                 className="absolute -right-1 -bottom-1 grid size-8 place-items-center rounded-full border-2 border-surface bg-ink text-surface hover:opacity-90"
               >
-                <Camera className="size-4" />
+                <Camera className="size-4" /> 
               </button>
               <input
                 ref={fileInput}
@@ -159,43 +158,7 @@ export function ProfileForm() {
               value={profile.phone}
               onChange={(event) => update({ phone: event.target.value })}
             />
-            <Select
-              label="Preferred language"
-              name="language"
-              hint={
-                languageReady(profile.language)
-                  ? "The menu and page titles change after you save. Text not translated yet stays in English."
-                  : "Not translated yet, so the portal stays in English for now. Emails and alerts use it once ready."
-              }
-              options={PORTAL_LANGUAGES.map((item) => ({
-                value: item.value,
-                label: item.ready ? `${item.native} (${item.label})` : `${item.native} (${item.label}) · coming soon`,
-              }))}
-              value={profile.language}
-              onChange={(language) => update({ language })}
-            />
-            <Select
-              label="Time zone"
-              name="timeZone"
-              options={TIME_ZONE_OPTIONS}
-              searchable
-              searchPlaceholder="Search time zones"
-              value={profile.timeZone}
-              onChange={(timeZone) => update({ timeZone })}
-            />
           </div>
-
-          <p className="text-sm text-muted">
-            Notification and display preferences are under{" "}
-            <Link to="/settings/notifications" className="font-semibold text-brand-fg hover:underline">
-              Notifications
-            </Link>{" "}
-            and{" "}
-            <Link to="/settings/display" className="font-semibold text-brand-fg hover:underline">
-              Display
-            </Link>
-            .
-          </p>
         </CardBody>
         <CardFooter>
           <Button type="submit" loading={save.loading}>

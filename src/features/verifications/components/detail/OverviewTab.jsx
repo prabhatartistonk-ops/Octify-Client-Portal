@@ -200,7 +200,7 @@ function FinalResultCard({ record, detail }) {
         ) : (
           <p role="status" className="flex items-center gap-2 text-sm text-muted">
             {record.status === "processing" && (
-              <LoaderCircle className="size-4 shrink-0 animate-spin text-brand" aria-hidden="true" />
+              <LoaderCircle className="size-4 shrink-0 animate-spin text-brand-fg" aria-hidden="true" />
             )}
             {status.text}. The final result appears when checks finish.
           </p>

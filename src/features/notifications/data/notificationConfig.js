@@ -27,15 +27,3 @@ export const CATEGORIES = {
   announcement: { label: "Platform announcements", roles: ALL, channels: ["inApp", "email"] },
   maintenance: { label: "Maintenance", roles: ALL, channels: ["inApp", "email", "sms"] },
 };
-
-export const CHANNELS = {
-  inApp: "In the portal",
-  email: "Email",
-  sms: "SMS",
-  webhook: "Webhook",
-};
-
-export const DELIVERY_STATUSES = { Delivered: "success", Retrying: "warning", Failed: "danger" };
-
-// Failed email and SMS deliveries are tried again (PR-336). PROPOSAL: 5 tries, doubling from 1 minute.
-export const DELIVERY_RETRIES = 5;

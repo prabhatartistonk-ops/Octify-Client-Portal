@@ -5,7 +5,7 @@ import { cn } from "../../../lib/utils";
 import { ALLOWED_IMPACT, RESTRICTION_IMPACT, STATUSES } from "../data/onboardingConfig";
 
 // Suspended or Closed account (PR-028): why, and what still works.
-export function RestrictedNotice({ status, reason }) {
+export function RestrictedNotice({ status, reason, exportLink = true }) {
   const config = STATUSES[status];
   const Icon = config.icon;
   const suspended = status === "Suspended";
@@ -39,6 +39,11 @@ export function RestrictedNotice({ status, reason }) {
           <Link to="/support" className={buttonClasses({ size: "sm" })}>
             Contact support
           </Link>
+          {!suspended && exportLink && (
+            <Link to="/security/account" className={buttonClasses({ variant: "outline", size: "sm" })}>
+              Download your data
+            </Link>
+          )}
           {suspended && (
             <Link to="/billing" className={buttonClasses({ variant: "outline", size: "sm" })}>
               Open Wallet & Billing

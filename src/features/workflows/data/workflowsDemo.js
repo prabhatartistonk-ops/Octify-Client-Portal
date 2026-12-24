@@ -342,7 +342,7 @@ retail.draft = {
 DEMO_FULL_WORKFLOWS.push({
   id: "wf_gig",
   name: "Gig worker onboarding",
-  description: "",
+  description: "Quick onboarding for delivery and ride-share partners.",
   workspaceId: "ws_savings",
   type: "kyc",
   status: "Draft",

@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { ShieldAlert } from "lucide-react";
 import { canAccess } from "../../lib/permissions";
 import { useAuthStore } from "../../features/auth/stores/useAuthStore";
+import { useOnboardingStatus } from "../../features/onboarding/stores/useOnboardingStore";
 import { EmptyView } from "../ui/StatusViews";
 
 export function RequireAuth() {
@@ -17,8 +18,13 @@ export function RequireGuest() {
   return <Outlet />;
 }
 
+// A closed account keeps only data export, support and its own notices (PR-028).
+const OPEN_WHEN_CLOSED = ["security", "support", "notifications", "settings"];
+
 export function RequireModule({ moduleKey, children }) {
   const role = useAuthStore((state) => state.user?.role);
+  const status = useOnboardingStatus();
+  if (status === "Closed" && !OPEN_WHEN_CLOSED.includes(moduleKey)) return <Navigate to="/security/account" replace />;
   if (!canAccess(role, moduleKey)) {
     return (
       <EmptyView

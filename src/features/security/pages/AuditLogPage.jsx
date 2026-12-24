@@ -213,7 +213,7 @@ export default function AuditLogPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Event ID, resource or request"
-              className="h-9 w-full rounded-full border border-line-strong bg-(--field-bg) pr-4 pl-10 text-sm text-ink placeholder:text-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="h-9 w-full rounded-full border border-line-strong bg-(--field-bg) pr-4 pl-10 text-sm text-ink placeholder:text-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-fg"
             />
           </label>
         </div>
@@ -260,7 +260,7 @@ export default function AuditLogPage() {
                       <button
                         type="button"
                         onClick={() => setOpen(event)}
-                        className="text-left focus-visible:outline-2 focus-visible:outline-brand"
+                        className="text-left focus-visible:outline-2 focus-visible:outline-brand-fg"
                       >
                         <span className="block font-medium text-ink">{AUDIT_TYPES[event.type]}</span>
                         <span className="block text-xs text-ink-soft">{event.resource}</span>

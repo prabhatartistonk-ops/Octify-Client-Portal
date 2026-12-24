@@ -1,15 +1,13 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { DEMO_DELIVERIES, DEMO_NOTIFICATIONS, DEMO_PREFERENCES } from "../data/notificationDemo";
+import { DEMO_NOTIFICATIONS } from "../data/notificationDemo";
 import { syncAcrossTabs } from "../../../lib/crossTabSync";
 
-// Notifications, preferences and deliveries changed in this browser during the UI phase.
+// Notifications read or unread in this browser during the UI phase.
 export const useNotificationStore = create(
   persist(
     (set) => ({
       items: DEMO_NOTIFICATIONS,
-      preferences: DEMO_PREFERENCES,
-      deliveries: DEMO_DELIVERIES,
 
       markRead: (id, read = true) =>
         set((state) => ({ items: state.items.map((item) => (item.id === id ? { ...item, read } : item)) })),
@@ -17,27 +15,12 @@ export const useNotificationStore = create(
         set((state) => ({
           items: state.items.map((item) => (ids.includes(item.id) ? { ...item, read: true } : item)),
         })),
-      setPreference: (category, channel, on) =>
-        set((state) => ({
-          preferences: { ...state.preferences, [category]: { ...state.preferences[category], [channel]: on } },
-        })),
-      retryDelivery: (id) =>
-        set((state) => ({
-          deliveries: state.deliveries.map((item) =>
-            item.id === id
-              ? {
-                  ...item,
-                  status: "Delivered",
-                  attempts: item.attempts + 1,
-                  at: new Date().toISOString(),
-                  error: null,
-                  nextRetryAt: null,
-                }
-              : item,
-          ),
-        })),
     }),
-    { name: "octify-notifications", version: 1 },
+    {
+      name: "octify-notifications",
+      version: 2,
+      migrate: (state) => ({ items: state?.items ?? DEMO_NOTIFICATIONS }),
+    },
   ),
 );
 

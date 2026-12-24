@@ -10,10 +10,6 @@ export function useNotifications() {
   return useMemo(() => items.filter((item) => CATEGORIES[item.category]?.roles.includes(role)), [items, role]);
 }
 
-export function useUnreadCount() {
-  return useNotifications().filter((item) => !item.read).length;
-}
-
 // The newest few, shaped for the Dashboard card.
 export function useRecentNotifications(limit = 5) {
   const items = useNotifications();

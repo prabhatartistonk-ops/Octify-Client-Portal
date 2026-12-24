@@ -161,7 +161,7 @@ function GenerateModal({ onClose }) {
                 <label
                   key={option.value}
                   className={cn(
-                    "flex cursor-pointer gap-3 rounded-xl border p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
+                    "flex cursor-pointer gap-3 rounded-xl border p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-fg",
                     type === option.value ? "border-brand bg-brand-soft/40" : "border-line-strong",
                   )}
                 >

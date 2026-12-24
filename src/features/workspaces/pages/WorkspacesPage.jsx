@@ -6,7 +6,7 @@ import CombinedReportPage from "./CombinedReportPage";
 import OverviewPage from "./OverviewPage";
 import WorkspaceDetailPage from "./WorkspaceDetailPage";
 import WorkspaceListPage from "./WorkspaceListPage";
- 
+
 export default function WorkspacesPage() {
   const { isAdmin } = useWorkspaceAccess();
   return (
@@ -24,7 +24,7 @@ export default function WorkspacesPage() {
           <Alert tone="info">Only Admins can create workspaces or change their settings.</Alert>
         </div>
       )}
-      <Routes> 
+      <Routes>
         <Route index element={<Navigate to={isAdmin ? "overview" : "list"} replace />} />
         <Route path="overview" element={isAdmin ? <OverviewPage /> : <Navigate to="../list" replace />} />
         <Route path="list" element={<WorkspaceListPage />} />

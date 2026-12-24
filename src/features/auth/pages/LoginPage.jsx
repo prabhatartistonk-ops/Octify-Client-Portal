@@ -20,7 +20,6 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const startTwoFactor = useAuthStore((state) => state.startTwoFactor);
-  const completeSignIn = useAuthStore((state) => state.completeSignIn);
   const [providerError, setProviderError] = useState(null);
   const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
@@ -56,11 +55,6 @@ export default function LoginPage() {
   function goToTwoFactor({ email, methods }) {
     startTwoFactor({ email, methods });
     navigate("/two-factor", { state: { from: location.state?.from } });
-  }
-
-  function finishWithPasskey({ user }) {
-    completeSignIn(user);
-    navigate(location.state?.from ?? "/dashboard", { replace: true });
   }
 
   const error = providerError ?? signIn.error;
@@ -106,7 +100,6 @@ export default function LoginPage() {
         disabled={lockedOut || signIn.loading}
         onStart={() => setProviderError(null)}
         onTwoFactor={goToTwoFactor}
-        onSignedIn={finishWithPasskey}
         onError={setProviderError}
       />
 

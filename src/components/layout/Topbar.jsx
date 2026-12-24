@@ -1,17 +1,14 @@
-import { Link } from "react-router-dom";
-import { Bell, Menu, Moon, Sun } from "lucide-react";
-import { useThemeStore } from "../../stores/useThemeStore";
+import { Menu } from "lucide-react";
 import { ListViewToggle } from "./ListViewToggle";
-import { useUnreadCount } from "../../features/notifications/hooks/useNotifications";
 import { EnvironmentSwitch } from "./EnvironmentSwitch";
+import { NotificationsMenu } from "./NotificationsMenu";
+import { GlobalSearch } from "./search/GlobalSearch";
+import { ThemeMenu } from "./ThemeMenu";
 import { UserMenu } from "./UserMenu";
 import { WalletChip } from "./WalletChip";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
 export function Topbar({ onOpenMenu }) {
-  const theme = useThemeStore((state) => state.theme);
-  const toggleTheme = useThemeStore((state) => state.toggleTheme);
-  const unread = useUnreadCount();
   const iconButton =
     "relative grid size-9 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-surface-muted hover:text-ink";
   return (
@@ -28,23 +25,11 @@ export function Topbar({ onOpenMenu }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+        <GlobalSearch />
         <WalletChip className="hidden lg:inline-flex" />
-        <Link to="/notifications" aria-label={`Notifications, ${unread} unread`} className={iconButton}>
-          <Bell className="size-[18px]" />
-          {unread > 0 && (
-            <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] leading-4 font-semibold text-white ring-2 ring-background">
-              {unread}
-            </span>
-          )}
-        </Link>
+        <NotificationsMenu buttonClassName={iconButton} />
         <ListViewToggle />
-        <button
-          onClick={toggleTheme}
-          aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-          className={`${iconButton} hidden sm:grid`}
-        >
-          {theme === "light" ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
-        </button>
+        <ThemeMenu buttonClassName={iconButton} />
         <UserMenu />
       </div>
     </header>

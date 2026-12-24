@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { CircleAlert, Globe, Info, TriangleAlert, Wifi, WifiOff, X } from "lucide-react";
 import { useOnboardingStatus } from "../../features/onboarding/stores/useOnboardingStore";
+import { useAccountStore } from "../../features/security/stores/useAccountStore";
+import { formatDate } from "../../lib/formatters";
 import { cn } from "../../lib/utils";
 import { useT } from "../../hooks/useT";
 
@@ -18,7 +20,7 @@ const BANNERS = {
   },
   Rejected: { tone: "danger", text: "Production access wasn't approved.", link: "View details" },
   Suspended: { tone: "danger", text: "Some features are restricted.", link: "View details" },
-  Closed: { tone: "danger", text: "This account is closed. Data export and support only.", link: "View details" },
+  Closed: { tone: "danger", text: "This account is closed. Data export and support only.", link: "Download your data" },
 };
 
 const TONES = {
@@ -30,8 +32,18 @@ const TONES = {
 export function OnboardingBanner() {
   const status = useOnboardingStatus();
   const { pathname } = useLocation();
-  const banner = BANNERS[status];
-  if (!banner || pathname.startsWith("/onboarding")) return null;
+  const closure = useAccountStore((state) => state.closure);
+  const scheduled = closure?.status === "Scheduled" && status !== "Closed";
+  const banner = scheduled
+    ? {
+        tone: "warning",
+        title: "Closing",
+        text: `The company account closes on ${formatDate(closure.effectiveAt)}. Export your data before then.`,
+        link: "View or cancel",
+      }
+    : BANNERS[status];
+  if (!banner || pathname.startsWith("/onboarding") || pathname.startsWith("/security/account")) return null;
+  const to = scheduled || status === "Closed" ? "/security/account" : "/onboarding";
   const { box, icon: Icon } = TONES[banner.tone];
   return (
     <div
@@ -43,12 +55,12 @@ export function OnboardingBanner() {
       <span className="flex min-w-0 items-center gap-2">
         <Icon className="size-4 shrink-0" aria-hidden="true" />
         <span className="min-w-0">
-          <span className="hidden sm:inline">Onboarding status: </span>
-          <strong>{status}</strong>
+          <span className="hidden sm:inline">{scheduled ? "Account status: " : "Onboarding status: "}</span>
+          <strong>{banner.title ?? status}</strong>
           <span className="hidden md:inline">. {banner.text}</span>
         </span>
       </span>
-      <Link to="/onboarding" className="shrink-0 font-medium whitespace-nowrap underline underline-offset-2">
+      <Link to={to} className="shrink-0 font-medium whitespace-nowrap underline underline-offset-2">
         <span className="sm:hidden">View</span>
         <span className="hidden sm:inline">{banner.link}</span>
       </Link>

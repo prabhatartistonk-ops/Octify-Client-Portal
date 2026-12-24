@@ -110,7 +110,7 @@ export function DeliveriesList({ endpointId }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Event ID or session ID"
-            className="h-9 w-full rounded-full border border-line-strong bg-(--field-bg) pr-4 pl-10 text-sm text-ink placeholder:text-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="h-9 w-full rounded-full border border-line-strong bg-(--field-bg) pr-4 pl-10 text-sm text-ink placeholder:text-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-fg"
           />
         </label>
       </div>

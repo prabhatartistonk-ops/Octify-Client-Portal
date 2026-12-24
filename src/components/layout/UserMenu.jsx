@@ -1,13 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronDown, LogOut, Moon, Sun, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { ROLES } from "../../lib/permissions";
 import { dropdown } from "../../lib/motion";
 import { AnimatedPopover } from "../motion/Animated";
 import { SelectBase } from "../ui/Select";
 import { useAuthStore } from "../../features/auth/stores/useAuthStore";
-import { useThemeStore } from "../../stores/useThemeStore";
 import { useT } from "../../hooks/useT";
 
 const ROLE_OPTIONS = ROLES.map((role) => ({ value: role, label: role }));
@@ -18,8 +17,6 @@ export function UserMenu() {
   const signOut = useAuthStore((state) => state.signOut);
   const setRole = useAuthStore((state) => state.setRole);
   const navigate = useNavigate();
-  const theme = useThemeStore((state) => state.theme);
-  const toggleTheme = useThemeStore((state) => state.toggleTheme);
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const roleLabelId = useId();
@@ -101,19 +98,6 @@ export function UserMenu() {
               <UserRound className="size-4 text-muted" aria-hidden="true" />
               {t("My profile")}
             </Link>
-            {/* On phones the theme button lives here, to keep the top bar short. */}
-            <button
-              role="menuitem"
-              onClick={toggleTheme}
-              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-surface-muted sm:hidden"
-            >
-              {theme === "light" ? (
-                <Moon className="size-4 text-muted" aria-hidden="true" />
-              ) : (
-                <Sun className="size-4 text-muted" aria-hidden="true" />
-              )}
-              {t(theme === "light" ? "Dark mode" : "Light mode")}
-            </button>
             <button
               role="menuitem"
               onClick={() => {

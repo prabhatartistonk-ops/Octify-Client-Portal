@@ -7,7 +7,6 @@ const TONES = {
   danger: "bg-danger-soft text-danger",
 };
 
-// Round icon shown above the title on status and verification screens.
 export function AuthStatusIcon({ icon: Icon, tone = "brand" }) {
   return (
     <span className={cn("mb-5 grid size-14 place-items-center rounded-2xl short:mb-3 short:size-11", TONES[tone])}>

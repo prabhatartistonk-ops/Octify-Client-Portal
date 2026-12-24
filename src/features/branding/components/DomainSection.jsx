@@ -94,10 +94,10 @@ export function DomainSection({ canEdit, userId }) {
                 {index < step || domain.status === "active" ? (
                   <CircleCheck className="size-4 shrink-0 text-success" aria-hidden="true" />
                 ) : index === step && checking ? (
-                  <LoaderCircle className="size-4 shrink-0 animate-spin text-brand" aria-hidden="true" />
+                  <LoaderCircle className="size-4 shrink-0 animate-spin text-brand-fg" aria-hidden="true" />
                 ) : (
                   <Circle
-                    className={cn("size-4 shrink-0", index === step ? "text-brand" : "text-line-strong")}
+                    className={cn("size-4 shrink-0", index === step ? "text-brand-fg" : "text-line-strong")}
                     aria-hidden="true"
                   />
                 )}

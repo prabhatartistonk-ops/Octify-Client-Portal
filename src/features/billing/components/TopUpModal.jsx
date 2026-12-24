@@ -57,9 +57,9 @@ export function TopUpModal({ onClose }) {
           {payment.status === "Successful" ? (
             <CircleCheck className="size-12 text-success" aria-hidden="true" />
           ) : method === "gateway" ? (
-            <LoaderCircle className="size-12 animate-spin text-brand" aria-hidden="true" />
+            <LoaderCircle className="size-12 animate-spin text-brand-fg" aria-hidden="true" />
           ) : (
-            <Landmark className="size-12 text-brand" aria-hidden="true" />
+            <Landmark className="size-12 text-brand-fg" aria-hidden="true" />
           )}
           <p className="text-2xl font-semibold text-ink tabular-nums">{formatMoney(payment.amount)}</p>
           <p className="max-w-sm text-sm text-ink-soft">

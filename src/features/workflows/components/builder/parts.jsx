@@ -48,8 +48,8 @@ export function Switch({ label, hint, checked, onChange, disabled }) {
       </button>
     </div>
   );
-}  
- 
+}
+
 export function Segmented({ label, options, value, onChange, disabled, group }) {
   return (
     <div
@@ -108,7 +108,7 @@ export function NumberField({ label, value, onChange, min, max, step = 1, unit, 
           aria-invalid={Boolean(error)}
           onChange={(event) => onChange(event.target.value === "" ? null : Number(event.target.value))}
           className={cn(
-            "h-10 w-28 rounded-xl border bg-(--field-bg) px-3 text-sm text-ink tabular-nums transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60",
+            "h-10 w-28 rounded-xl border bg-(--field-bg) px-3 text-sm text-ink tabular-nums transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-fg disabled:opacity-60",
             error ? "border-danger" : "border-line-strong",
           )}
         />

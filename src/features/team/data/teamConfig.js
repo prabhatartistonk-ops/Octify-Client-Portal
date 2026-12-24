@@ -99,6 +99,8 @@ export const APPROVAL_TYPES = {
   storage: { label: "Storage change", needs: "manageStorage" },
   financial: { label: "Financial change", needs: "manageBilling" },
   export: { label: "Sensitive data export", needs: "export" },
+  companyExport: { label: "Company data export", needs: "export", adminOnly: true },
+  closure: { label: "Account closure", needs: "manageTeam", adminOnly: true },
 };
 
 export const APPROVAL_STATUSES = { Waiting: "warning", Approved: "success", Rejected: "danger" };

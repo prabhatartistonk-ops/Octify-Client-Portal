@@ -40,10 +40,10 @@ export const END_ICONS = {
   unsuccessful: XCircle,
 };
 export const END_TONES = {
-  submitted: "text-brand",
+  submitted: "text-brand-fg",
   processing: "text-amber-500",
   completed: "text-emerald-600",
-  additional: "text-brand",
+  additional: "text-brand-fg",
   unsuccessful: "text-red-500",
 };
 
